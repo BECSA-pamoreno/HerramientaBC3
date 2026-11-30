@@ -1,0 +1,2787 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B6B6B">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="description" content="Editor de presupuestos BC3: precios, mediciones, partidas, descompuestos y datos de licitación. Exporta el BC3 editado.">
+<title>Editor BC3</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+.volver { justify-self: start; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--tinta-3); text-decoration: none; margin-bottom: 6px; }
+.volver:hover { color: var(--acento); }
+
+:root {
+  --papel: #F3F5F4;
+  --superficie: #FFFFFF;
+  --editable: #F6F9F8;
+  --tinta: #16222E;
+  --tinta-2: #4A5A66;
+  --tinta-3: #7A8A94;
+  --linea: #D6DDDB;
+  --linea-suave: #E9EEEC;
+  --acento: #0B6B6B;
+  --acento-suave: #DCEEEC;
+  --sel: #E4F1EF;
+  --mo: #2F5B8A;  --mo-bg: #E6EEF7;
+  --mq: #8A5A00;  --mq-bg: #FFF1CC;
+  --mt: #3F6B2A;  --mt-bg: #E7F2DE;
+  --ot: #5E4E86;  --ot-bg: #EEEAF6;
+  --err: #B42318; --err-bg: #FDECEA;
+  --barra: #9CC7C3;
+  --sombra: 0 8px 28px rgba(22, 34, 46, .16);
+  --sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --papel: #0F1517; --superficie: #172023; --editable: #1C282B; --tinta: #E3EAE8; --tinta-2: #A9B6B3; --tinta-3: #7F8C89;
+    --linea: #2A3639; --linea-suave: #212B2E; --acento: #5BBDB8; --acento-suave: #173634; --sel: #1C3533;
+    --mo: #9DC0E8; --mo-bg: #1B2B3D; --mq: #F0C766; --mq-bg: #372B10; --mt: #A8D48E; --mt-bg: #1F3218;
+    --ot: #C5B6EE; --ot-bg: #2A2340; --err: #F4A197; --err-bg: #3A1B19; --barra: #2E6B67; --sombra: 0 8px 28px rgba(0, 0, 0, .45);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --papel: #0F1517; --superficie: #172023; --editable: #1C282B; --tinta: #E3EAE8; --tinta-2: #A9B6B3; --tinta-3: #7F8C89;
+  --linea: #2A3639; --linea-suave: #212B2E; --acento: #5BBDB8; --acento-suave: #173634; --sel: #1C3533;
+  --mo: #9DC0E8; --mo-bg: #1B2B3D; --mq: #F0C766; --mq-bg: #372B10; --mt: #A8D48E; --mt-bg: #1F3218;
+  --ot: #C5B6EE; --ot-bg: #2A2340; --err: #F4A197; --err-bg: #3A1B19; --barra: #2E6B67; --sombra: 0 8px 28px rgba(0, 0, 0, .45);
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--papel); color: var(--tinta);
+  font-family: var(--sans); font-size: 14px; line-height: 1.45;
+  padding-inline: 16px; padding-block: 20px 56px;
+}
+.envoltura { max-width: 1400px; margin: 0 auto; display: grid; gap: 16px; }
+.num { font-variant-numeric: tabular-nums; }
+
+.cab { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.marca { display: grid; gap: 2px; }
+.marca h1 { margin: 0; font-size: 28px; font-weight: 800; font-stretch: 112%; letter-spacing: -.01em; }
+.marca h1 span { color: var(--acento); }
+.marca p { margin: 0; color: var(--tinta-2); font-size: 13px; }
+.acciones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button, .boton {
+  font: inherit; font-weight: 600; font-size: 13px; cursor: pointer;
+  border-radius: 6px; padding: 9px 14px; border: 1px solid var(--linea);
+  background: var(--superficie); color: var(--tinta); display: inline-flex; align-items: center; gap: 8px;
+}
+button:hover, .boton:hover { border-color: var(--acento); }
+button:focus-visible, .boton:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+button[disabled] { opacity: .45; cursor: default; }
+button[disabled]:hover { border-color: var(--linea); }
+.primario { background: var(--acento); border-color: var(--acento); color: var(--superficie); }
+.grupo { display: inline-flex; }
+.grupo button { border-radius: 0; }
+.grupo button:first-child { border-radius: 6px 0 0 6px; }
+.grupo button:last-child { border-radius: 0 6px 6px 0; margin-left: -1px; }
+.mini { padding: 5px 10px; font-size: 12px; }
+.ico { padding: 3px 7px; font-size: 13px; border-color: transparent; background: none; color: var(--tinta-3); font-weight: 500; }
+.ico:hover { color: var(--acento); background: var(--acento-suave); border-color: transparent; }
+.ico.confirmar { color: var(--err); background: var(--err-bg); font-weight: 700; }
+
+.desplegable { position: relative; }
+.desplegable > summary { list-style: none; }
+.desplegable > summary::-webkit-details-marker { display: none; }
+.desplegable > summary::after { content: "▾"; font-size: 11px; margin-left: 2px; }
+.desplegable .menu {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; width: min(340px, calc(100vw - 32px));
+  background: var(--superficie); border: 1px solid var(--linea); border-radius: 10px; padding: 6px;
+  box-shadow: var(--sombra); display: grid; gap: 2px;
+}
+.desplegable .menu button { border: 0; border-radius: 6px; background: none; text-align: left; padding: 9px 10px; display: grid; gap: 2px; font-weight: 400; width: 100%; }
+.desplegable .menu button:hover, .desplegable .menu button:focus-visible { background: var(--acento-suave); }
+.desplegable .menu b { font-weight: 700; font-size: 13px; }
+.desplegable .menu span { font-size: 12px; color: var(--tinta-2); }
+
+.barra-archivo {
+  border: 1.5px dashed var(--linea); border-radius: 10px; background: var(--superficie);
+  padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+}
+.barra-archivo.encima { border-color: var(--acento); background: var(--acento-suave); }
+.barra-archivo .obra { font-size: 17px; font-weight: 700; flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
+.barra-archivo .obra small { display: block; font-size: 12px; font-weight: 400; color: var(--tinta-2); }
+.estado-cambios { display: inline-flex; align-items: center; gap: 6px; }
+.estado-cambios::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--barra); }
+.estado-cambios.pendiente::before { background: var(--mq); }
+.dato { display: grid; gap: 1px; }
+.dato .rot { font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--tinta-3); }
+.dato .val { font-size: 18px; font-weight: 700; font-stretch: 106%; }
+.etiqueta-ejemplo {
+  display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  background: var(--mq-bg); color: var(--mq); padding: 2px 7px; border-radius: 4px; margin-left: 6px; vertical-align: 2px;
+}
+.aviso {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 14px; border-radius: 8px;
+  background: var(--mq-bg); color: var(--tinta); font-size: 13px;
+}
+.aviso b { font-weight: 700; }
+.aviso .acciones { margin-left: auto; }
+
+.pestanas { display: flex; gap: 4px; border-bottom: 1px solid var(--linea); overflow-x: auto; }
+.pestana { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: 10px 12px; color: var(--tinta-2); white-space: nowrap; }
+.pestana:hover { border-color: transparent; border-bottom-color: var(--linea); }
+.pestana[aria-selected="true"] { color: var(--tinta); border-bottom-color: var(--acento); }
+.pestana .c { font-family: var(--mono); font-weight: 400; font-size: 12px; margin-left: 4px; padding: 0 5px; border-radius: 4px; }
+.pestana .c.err { background: var(--err-bg); color: var(--err); }
+
+/* Árbol + ficha */
+.dos { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .dos { grid-template-columns: minmax(0, 1fr); } }
+.caja { background: var(--superficie); border: 1px solid var(--linea); border-radius: 10px; }
+.arbol-caja { display: grid; grid-template-rows: auto minmax(0, 1fr); max-height: min(80vh, 960px); position: sticky; top: calc(8px + env(safe-area-inset-top, 0px)); }
+@media (max-width: 900px) { .arbol-caja { max-height: 46vh; position: static; } }
+.arbol-cab { padding: 10px; border-bottom: 1px solid var(--linea); display: flex; gap: 8px; }
+.arbol-cab input {
+  font: inherit; font-size: 13px; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--linea);
+  background: var(--papel); color: var(--tinta); flex: 1; min-width: 0;
+}
+.arbol-cab button { padding: 6px 10px; font-size: 12px; }
+.arbol { overflow: auto; padding: 6px 0; }
+.nodo {
+  display: grid; grid-template-columns: 18px auto minmax(0, 1fr) auto; gap: 6px; align-items: baseline;
+  width: 100%; text-align: left; border: 0; border-radius: 0; background: none; padding: 5px 12px 5px 0; font-weight: 400;
+}
+.nodo:hover { background: var(--linea-suave); }
+.nodo[aria-current="true"] { background: var(--sel); box-shadow: inset 3px 0 0 var(--acento); }
+.nodo .tog { color: var(--tinta-3); font-size: 11px; text-align: center; }
+.nodo .cod { font-family: var(--mono); font-size: 12px; color: var(--tinta-2); }
+.nodo.cap .cod { color: var(--acento); font-weight: 500; }
+.nodo.cap .txt { font-weight: 700; }
+.nodo .txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nodo .imp { font-size: 12px; color: var(--tinta-2); font-variant-numeric: tabular-nums; }
+mark { background: var(--mq-bg); color: inherit; border-radius: 2px; }
+
+.ficha { padding: 20px; display: grid; gap: 18px; min-width: 0; }
+.migas { font-size: 12px; color: var(--tinta-3); display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.migas button { border: 0; padding: 0; background: none; font-weight: 500; font-size: 12px; color: var(--acento); }
+.ficha-cab { display: grid; grid-template-columns: 150px 90px minmax(0, 1fr); gap: 8px 12px; align-items: end; }
+.ficha-cab.cap { grid-template-columns: 150px minmax(0, 1fr); }
+@media (max-width: 620px) { .ficha-cab, .ficha-cab.cap { grid-template-columns: minmax(0, 1fr) 90px; } .ficha-cab .ancho { grid-column: 1 / -1; } }
+.campo { display: grid; gap: 3px; min-width: 0; }
+.campo > span { font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--tinta-3); }
+.campo .ed.titulo { font-size: 18px; font-weight: 700; padding: 5px 8px; }
+.campo .ed.codigo { font-family: var(--mono); color: var(--acento); font-weight: 500; }
+.herramientas-ficha { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.herramientas-ficha select { font: inherit; font-size: 12px; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--linea); background: var(--superficie); color: var(--tinta); max-width: 260px; }
+
+.ed {
+  font: inherit; color: inherit; background: var(--editable); border: 1px solid transparent; border-radius: 4px;
+  padding: 3px 6px; width: 100%; min-width: 0;
+}
+.ed:hover { border-color: var(--linea); }
+.ed:focus { outline: none; border-color: var(--acento); background: var(--superficie); box-shadow: 0 0 0 2px var(--acento-suave); }
+.ed.n { text-align: right; font-variant-numeric: tabular-nums; }
+textarea.ed { resize: vertical; min-height: 64px; line-height: 1.45; padding: 6px 8px; }
+select.ed { padding: 3px 4px; }
+
+.cifras { display: flex; flex-wrap: wrap; border: 1px solid var(--linea); border-radius: 8px; overflow: hidden; }
+.cifras .dato { padding: 10px 16px; border-right: 1px solid var(--linea); flex: 1 1 140px; align-content: start; }
+.cifras .dato:last-child { border-right: 0; }
+.cifras .dato.fuerte .val { color: var(--acento); }
+.cifras .dato .ed { font-size: 18px; font-weight: 700; padding: 1px 6px; margin-left: -6px; width: calc(100% + 6px); }
+.cifras .nota { font-size: 12px; color: var(--tinta-2); }
+.cifras .nota button { padding: 2px 8px; font-size: 12px; margin-top: 4px; }
+.fijado { color: var(--mq); font-weight: 600; }
+
+.seccion { display: grid; gap: 8px; }
+.seccion-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.seccion h3 { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--tinta-3); }
+.tabla-caja { overflow-x: auto; border: 1px solid var(--linea); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: 5px 8px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--linea-suave); }
+th { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--tinta-3); white-space: nowrap; padding-block: 8px; }
+td.d, th.d { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.cod { font-family: var(--mono); font-size: 12.5px; white-space: nowrap; }
+td.acc { white-space: nowrap; text-align: right; width: 1%; }
+tr:last-child td { border-bottom: 0; }
+tr.sub td { font-weight: 700; background: var(--linea-suave); }
+tr.subtotal td { color: var(--tinta-2); font-style: italic; }
+tr.nueva td { background: var(--editable); }
+tr.capitulo td { font-weight: 700; }
+.t-desc { min-width: 760px; }
+.t-med { min-width: 640px; }
+.t-cap { min-width: 720px; }
+.w-n { width: 92px; }
+.w-ud { width: 64px; }
+.w-cod { width: 120px; }
+.enlace { border: 0; background: none; padding: 0; font: inherit; font-family: var(--mono); font-size: 12.5px; color: var(--acento); text-decoration: underline; text-underline-offset: 2px; font-weight: 500; }
+.tipo { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+.t-MO { background: var(--mo-bg); color: var(--mo); }
+.t-MQ { background: var(--mq-bg); color: var(--mq); }
+.t-MT { background: var(--mt-bg); color: var(--mt); }
+.t-OT, .t-PC, .t-AX { background: var(--ot-bg); color: var(--ot); }
+.vacio { color: var(--tinta-3); font-size: 13px; }
+.nota-pie { font-size: 12px; color: var(--tinta-3); margin: 0; }
+
+/* Recursos, revisión, licitación */
+.panel { display: grid; gap: 14px; }
+.filtros { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.filtros input[type="search"] { font: inherit; font-size: 13px; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--linea); background: var(--superficie); color: var(--tinta); flex: 1 1 240px; min-width: 0; }
+.chip { border-radius: 999px; padding: 5px 11px; font-size: 12px; }
+.chip[aria-pressed="true"] { border-color: var(--acento); background: var(--acento-suave); }
+.recursos table { min-width: 820px; }
+.recursos th { position: sticky; top: 0; background: var(--superficie); z-index: 1; }
+
+.lic { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .lic { grid-template-columns: minmax(0, 1fr); } }
+.tarjeta { padding: 18px 20px; display: grid; gap: 14px; }
+.tarjeta h2 { margin: 0; font-size: 17px; font-weight: 700; font-stretch: 104%; }
+.tarjeta p { margin: 0; color: var(--tinta-2); font-size: 13px; }
+.cuentas { display: grid; grid-template-columns: minmax(0, 1fr) 96px 150px; align-items: center; }
+.cuentas > * { padding: 6px 0; border-bottom: 1px solid var(--linea-suave); display: flex; align-items: center; min-height: 42px; }
+.cuentas .r { justify-content: flex-end; text-align: right; font-variant-numeric: tabular-nums; }
+.cuentas .total { font-weight: 700; border-bottom: 0; border-top: 1.5px solid var(--tinta); padding-top: 9px; }
+.cuentas .gordo { font-weight: 800; font-size: 18px; color: var(--acento); }
+.cuentas .pct { display: flex; align-items: center; gap: 4px; justify-content: flex-end; color: var(--tinta-3); font-size: 12px; }
+.cuentas .pct .ed { width: 64px; }
+.opciones { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.opciones label { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; }
+.form-ajuste { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 12px; }
+@media (max-width: 520px) { .form-ajuste { grid-template-columns: minmax(0, 1fr); } }
+.form-ajuste .ed, .form-ajuste select { font-size: 14px; padding: 7px 8px; border: 1px solid var(--linea); }
+.previa { display: grid; gap: 6px; padding: 12px 14px; border-radius: 8px; background: var(--editable); font-size: 13px; }
+.previa .fila { display: flex; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums; }
+.previa .fila b { font-weight: 700; }
+
+.inc { display: grid; grid-template-columns: 70px 46px minmax(0, 1fr); gap: 4px 12px; padding: 10px 14px 10px 11px; border-top: 1px solid var(--linea-suave); border-left: 3px solid transparent; }
+.inc:first-child { border-top: 0; }
+.inc.Error { border-left-color: var(--err); }
+.inc.Aviso { border-left-color: var(--mq); }
+.inc.Info { border-left-color: var(--mo); }
+.inc .pill { justify-self: start; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+.pill.Error { background: var(--err-bg); color: var(--err); }
+.pill.Aviso { background: var(--mq-bg); color: var(--mq); }
+.pill.Info { background: var(--mo-bg); color: var(--mo); }
+.inc .regla { font-family: var(--mono); color: var(--tinta-3); font-size: 12px; padding-top: 2px; }
+.inc .cuerpo { display: grid; gap: 2px; min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
+.inc .tit { font-weight: 700; }
+.inc .det { color: var(--tinta-2); }
+@media (max-width: 560px) { .inc { grid-template-columns: auto minmax(0, 1fr); } .inc .cuerpo { grid-column: 1 / -1; } }
+
+.pie { color: var(--tinta-3); font-size: 12px; margin: 0; }
+.toast {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 50;
+  background: var(--tinta); color: var(--papel); padding: 8px 8px 8px 16px; border-radius: 8px; font-size: 13px; max-width: calc(100% - 32px);
+  display: flex; align-items: center; gap: 12px; box-shadow: var(--sombra);
+}
+.toast.error { background: var(--err); color: #fff; }
+.toast button { background: none; border: 1px solid currentColor; color: inherit; padding: 4px 10px; font-size: 12px; }
+.toast:not(:has(button)) { padding-right: 16px; }
+</style>
+</head>
+<body>
+
+<div class="envoltura">
+  <header class="cab">
+    <div class="marca">
+      <a class="volver" href="./">‹ Herramientas BC3</a>
+      <h1>Editor <span>BC3</span></h1>
+      <p>Edita precios, mediciones, partidas y descompuestos, y exporta el BC3 para la licitación</p>
+    </div>
+    <div class="acciones">
+      <div class="grupo">
+        <button id="btn-deshacer" type="button" title="Deshacer (Ctrl+Z)" aria-label="Deshacer">↶ Deshacer</button>
+        <button id="btn-rehacer" type="button" title="Rehacer (Ctrl+Y)" aria-label="Rehacer">↷</button>
+      </div>
+      <button id="btn-nuevo" type="button">Nuevo</button>
+      <label class="boton" for="entrada-bc3">Abrir BC3…</label>
+      <input id="entrada-bc3" type="file" accept=".bc3,.BC3" hidden>
+      <details class="desplegable" id="menu-exportar">
+        <summary class="boton primario">Exportar</summary>
+        <div class="menu" role="menu">
+          <button type="button" role="menuitem" data-exportar="bc3"><b>BC3 editado</b><span>Para abrir en Presto o entregar en la licitación</span></button>
+          <button type="button" role="menuitem" data-exportar="presupuesto"><b>Excel: presupuesto con mediciones</b><span>Formato Presto, con precios</span></button>
+          <button type="button" role="menuitem" data-exportar="mediciones"><b>Excel: mediciones sin precios</b><span>Formato Presto con los precios a 0, para pedir ofertas</span></button>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <div id="aviso-abrir" class="aviso" hidden></div>
+  <div id="aviso-borrador" class="aviso" hidden></div>
+
+  <section id="barra" class="barra-archivo" aria-label="Obra">
+    <div class="obra"><span id="obra">—</span><small id="archivo"></small></div>
+    <div class="dato"><span class="rot">PEM</span><span class="val num" id="d-pem">—</span></div>
+    <div class="dato"><span class="rot">Base licitación</span><span class="val num" id="d-pbl">—</span></div>
+    <div class="dato" id="d-oferta-caja"><span class="rot">Oferta (−<span id="d-baja"></span> %)</span><span class="val num" id="d-oferta">—</span></div>
+  </section>
+
+  <div id="aviso-fijadas" class="aviso" hidden></div>
+
+  <nav class="pestanas" role="tablist">
+    <button class="pestana" role="tab" aria-selected="true" data-panel="p-arbol">Presupuesto</button>
+    <button class="pestana" role="tab" aria-selected="false" data-panel="p-rec">Recursos</button>
+    <button class="pestana" role="tab" aria-selected="false" data-panel="p-lic">Licitación</button>
+    <button class="pestana" role="tab" aria-selected="false" data-panel="p-rev">Revisión<span class="c" id="c-rev"></span></button>
+  </nav>
+
+  <section id="p-arbol" role="tabpanel" class="dos">
+    <div class="caja arbol-caja">
+      <div class="arbol-cab">
+        <input id="buscar" type="search" placeholder="Buscar código o texto…" aria-label="Buscar en el presupuesto">
+        <button id="plegar" type="button" title="Plegar todo">Plegar</button>
+      </div>
+      <div class="arbol" id="arbol" role="tree"></div>
+    </div>
+    <article class="caja ficha" id="ficha"></article>
+  </section>
+
+  <section id="p-rec" role="tabpanel" class="panel" hidden>
+    <div class="filtros">
+      <input id="buscar-rec" type="search" placeholder="Buscar recurso…" aria-label="Buscar recursos">
+      <div id="rec-chips" class="filtros"></div>
+    </div>
+    <div class="caja tabla-caja recursos"><table id="tabla-rec"></table></div>
+    <p class="pie">Cambiar el precio de un recurso cambia todas las partidas que lo usan. Cantidad en obra: medición de cada partida × rendimiento, bajando por los auxiliares.</p>
+  </section>
+
+  <section id="p-lic" role="tabpanel" class="lic" hidden>
+    <div class="caja tarjeta" id="lic-resumen"></div>
+    <div class="panel">
+      <div class="caja tarjeta" id="lic-ajuste"></div>
+      <div class="caja tarjeta" id="lic-caps"></div>
+    </div>
+  </section>
+
+  <section id="p-rev" role="tabpanel" class="panel" hidden>
+    <div id="rev-fijadas"></div>
+    <div class="caja" id="rev-lista"></div>
+  </section>
+
+  <p class="pie">Arrastra un .bc3 a cualquier parte de la página. El archivo se edita en tu navegador y no se sube a ningún sitio. Los cambios se guardan como borrador en este navegador hasta que exportes.</p>
+</div>
+<div id="toast" class="toast" role="status" hidden></div>
+<datalist id="dl-unidades"><option value="m"><option value="m2"><option value="m3"><option value="ud"><option value="kg"><option value="t"><option value="h"><option value="l"><option value="PA"><option value="%"><option value="mes"><option value="km"></datalist>
+<datalist id="dl-recursos"></datalist>
+
+<script src="lib/exceljs.min.js"></script>
+<script id="nucleo">
+/* ===================================================================== *
+ *  NÚCLEO: parser BC3 + reglas (misma lógica que la versión Python)
+ * ===================================================================== */
+const CP850 = "ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜø£Ø×ƒáíóúñÑªº¿®¬½¼¡«»░▒▓│┤ÁÂÀ©╣║╗╝¢¥┐└┴┬├─┼ãÃ╚╔╩╦╠═╬¤ðÐÊËÈıÍÎÏ┘┌█▄¦Ì▀ÓßÔÒõÕµþÞÚÛÙýÝ¯´­±‗¾¶§÷¸°¨·¹³²■ ";
+
+
+// Algunos BC3 llevan el texto UTF-8 codificado dos veces ("MODIFICACIÃ“N"). Si se detecta, se deshace.
+const CP1252_ALTO = { 0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87, 0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A, 0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97, 0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C, 0x017E: 0x9E, 0x0178: 0x9F };
+function repararDobleUTF8(texto) {
+  const m = texto.match(/Ã[\u0080-¿‘-„†-™ŒœŠšŸŽžˆ˜]/g);
+  if (!m || m.length < 3) return texto;
+  const bytes = new Uint8Array(texto.length);
+  for (let i = 0; i < texto.length; i++) {
+    const c = texto.charCodeAt(i);
+    const b = c < 0x100 ? c : CP1252_ALTO[c];
+    if (b === undefined) return texto;
+    bytes[i] = b;
+  }
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch (e) { return texto; }
+}
+function decodificarBC3(bytes) {
+  const r = decodificarBC3Base(bytes);
+  r.texto = repararDobleUTF8(r.texto);
+  return r;
+}
+function decodificarBC3Base(bytes) {
+  // Muchos BC3 dicen ANSI pero van en UTF-8: si decodifica limpio como UTF-8 y tiene acentos, es UTF-8
+  if (bytes.some(b => b >= 0x80)) {
+    try { return { texto: new TextDecoder("utf-8", { fatal: true }).decode(bytes), codificacion: "utf-8" }; } catch (e) { /* no es UTF-8 */ }
+  }
+  let latin = "";
+  for (let i = 0; i < Math.min(bytes.length, 4000); i++) latin += String.fromCharCode(bytes[i]);
+  let juego = "";
+  const m = latin.match(/~V\|([^~]*)/);
+  if (m) {
+    const c = m[1].split("|");
+    if (c.length > 4) juego = c[4].trim().toUpperCase();
+  }
+  if (!["850", "437", "ANSI", "8859"].includes(juego)) {
+    // Sin juego declarado (ficheros antiguos de DOS): se decide por los bytes de acentos
+    const dos = new Set([0xA0, 0xA1, 0xA2, 0xA3, 0xA4, 0xA5, 0x82, 0xA6, 0xA7]);
+    const win = new Set([0xE1, 0xE9, 0xED, 0xF3, 0xFA, 0xF1, 0xD1, 0xAA, 0xBA]);
+    let nd = 0, nw = 0;
+    for (let i = 0; i < Math.min(bytes.length, 200000); i++) { if (dos.has(bytes[i])) nd++; else if (win.has(bytes[i])) nw++; }
+    juego = nd > nw ? "850" : "ANSI";
+  }
+  if (juego === "850" || juego === "437") {
+    let s = "";
+    for (let i = 0; i < bytes.length; i++) {
+      const b = bytes[i];
+      s += b < 128 ? String.fromCharCode(b) : CP850[b - 128];
+    }
+    return { texto: s, codificacion: "cp" + juego };
+  }
+  const enc = juego === "8859" ? "iso-8859-1" : "windows-1252";
+  return { texto: new TextDecoder(enc).decode(bytes), codificacion: enc };
+}
+
+const norm = c => (c || "").trim().replace(/#+$/, "");
+const num = s => {
+  if (s == null) return null;
+  s = String(s).trim();
+  if (!s) return null;
+  const v = Number(s.replace(",", "."));
+  return Number.isFinite(v) ? v : null;
+};
+
+function leerBC3(texto, archivo, codificacion) {
+  const P = {
+    archivo, codificacion, cabecera: {}, conceptos: new Map(), mediciones: new Map(), avisos: [],
+    _lineas: null,
+  };
+  const obtener = raw => {
+    const cod = norm(raw);
+    let c = P.conceptos.get(cod);
+    if (!c) {
+      c = { codigo: cod, raw: (raw || "").trim(), unidad: "", resumen: "", precio: null, fecha: "", tipo: "", texto: "", hijos: [], definido: false };
+      P.conceptos.set(cod, c);
+    }
+    return c;
+  };
+  const campo = (cs, i) => (i < cs.length ? cs[i] : "");
+
+  // Agrupar en registros
+  const registros = [];
+  let actual = null;
+  for (const linea of texto.split(/\r?\n/)) {
+    if (linea.startsWith("~")) { if (actual !== null) registros.push(actual); actual = linea; }
+    else if (actual !== null) actual += "\n" + linea;
+  }
+  if (actual !== null) registros.push(actual);
+
+  for (const reg of registros) {
+    const tipo = reg.charAt(1).toUpperCase();
+    const cs = reg.length > 2 ? reg.slice(3).split("|") : [];
+    try {
+      if (tipo === "V") {
+        const ver = campo(cs, 1).split("\\");
+        P.cabecera = { propiedad: campo(cs, 0).trim(), version: (ver[0] || "").trim(), fecha: (ver[1] || "").trim(),
+                       programa: campo(cs, 2).trim(), cabecera: campo(cs, 3).trim(), juego: campo(cs, 4).trim() };
+      } else if (tipo === "C") {
+        const raw = campo(cs, 0).split("\\")[0].trim();
+        if (!raw) continue;
+        const c = obtener(raw);
+        c.raw = raw; c.definido = true;
+        c.unidad = campo(cs, 1).trim();
+        c.resumen = campo(cs, 2).trim();
+        const ps = campo(cs, 3).split("\\").map(num).filter(x => x !== null);
+        c.precio = ps.length ? ps[0] : null;
+        c.fecha = campo(cs, 4).split("\\")[0].trim();
+        c.tipo = campo(cs, 5).trim();
+      } else if (tipo === "D") {
+        const padre = obtener(campo(cs, 0));
+        padre.hijos = [];
+        let trozos = campo(cs, 1).split("\\"), paso = 3;
+        if (!campo(cs, 1).trim() && campo(cs, 2).trim()) { trozos = campo(cs, 2).split("\\"); paso = 4; }
+        for (let i = 0; i < trozos.length - 1; i += paso) {
+          const cod = trozos[i].trim();
+          if (!cod) continue;
+          const f = num(trozos[i + 1]), r = num(trozos[i + 2]);
+          const h = obtener(cod);
+          padre.hijos.push({ codigo: h.codigo, factor: f === null ? 1 : f, rendimiento: r === null ? 1 : r });
+        }
+      } else if (tipo === "M") {
+        const cods = campo(cs, 0).split("\\");
+        const padre = cods.length >= 2 ? norm(cods[0]) : "";
+        const hijo = cods.length >= 2 ? norm(cods[1]) : norm(cods[0]);
+        const med = { padre, hijo, total: num(campo(cs, 2)), lineas: [] };
+        const t = campo(cs, 3).split("\\");
+        for (let i = 0; i + 5 < t.length; i += 6) {
+          med.lineas.push({ tipo: t[i].trim(), comentario: t[i + 1].trim(),
+            n: num(t[i + 2]), l: num(t[i + 3]), a: num(t[i + 4]), h: num(t[i + 5]) });
+        }
+        P.mediciones.set(padre + "|" + hijo, med);
+      } else if (tipo === "T") {
+        obtener(campo(cs, 0)).texto = campo(cs, 1).trim();
+      }
+    } catch (e) {
+      P.avisos.push(`Registro ~${tipo} ilegible: ${reg.slice(0, 80)}`);
+    }
+  }
+  normalizar(P);
+  return P;
+}
+
+function normalizar(P) {
+  // Capítulos sin ~D cuyas partidas solo aparecen en ~M (ficheros antiguos): la ~M define la pertenencia
+  let enlazadas = 0;
+  for (const m of P.mediciones.values()) {
+    const cp = P.conceptos.get(m.padre);
+    if (!cp || !cp.raw.endsWith("#") || !P.conceptos.has(m.hijo)) continue;
+    if (!cp.hijos.some(h => h.codigo === m.hijo)) { cp.hijos.push({ codigo: m.hijo, factor: 1, rendimiento: m.total ?? 0 }); enlazadas++; }
+  }
+  if (enlazadas) P.avisos.push(`${enlazadas} partida(s) solo estaban enlazadas a su capítulo por la medición (~M), sin registro ~D. Se han colgado del capítulo con la medición total.`);
+  // Precio 0 en un concepto con descompuesto (CYPE lo exporta así): el precio es el del descompuesto
+  for (const c of P.conceptos.values()) if (c.precio === 0 && c.hijos.length && !c.raw.endsWith("#")) c.precio = null;
+}
+
+// Fracción que aplica un concepto %: Presto actual 0,01×2 · CYPE 0×0,02 · Presto 7 6×0,06 · otros 2×1
+function fraccionPorcentaje(p, q) {
+  if (!p) return q;
+  if (Math.abs(p) < 1) return q * p;
+  return Math.abs(q) < 1 ? q : q * p / 100;
+}
+
+const cantidad = h => h.factor * h.rendimiento;
+const esRaiz = c => c.raw.endsWith("##");
+const esCapitulo = c => c.raw.endsWith("#");
+const esPorcentaje = c => c.codigo.startsWith("%") || c.unidad.trim() === "%";
+
+function valorLinea(l, cerosVacios = false) {
+  if (["1", "2", "3"].includes(l.tipo)) return null;
+  const fs = [l.n, l.l, l.a, l.h].filter(v => v !== null && !(cerosVacios && v === 0));
+  return fs.length ? fs.reduce((a, b) => a * b, 1) : 0;
+}
+function sumaLineas(m, cerosVacios = false) {
+  if (m.lineas.some(l => l.tipo === "3")) return null;
+  const vs = m.lineas.map(l => valorLinea(l, cerosVacios)).filter(v => v !== null);
+  return vs.length ? vs.reduce((a, b) => a + b, 0) : null;
+}
+// True si las líneas solo cuadran con el total leyendo los 0 como casillas vacías (ficheros antiguos)
+function cerosComoVacios(m) {
+  const e = sumaLineas(m, false), l = sumaLineas(m, true);
+  if (m.total === null || l === null) return false;
+  const tol = Math.max(0.01, 0.005 * Math.abs(m.total));
+  return (e === null || Math.abs(e - m.total) > tol) && Math.abs(l - m.total) <= tol;
+}
+
+function raiz(P) {
+  for (const c of P.conceptos.values()) if (esRaiz(c)) return c;
+  const hijos = new Set();
+  for (const c of P.conceptos.values()) c.hijos.forEach(h => hijos.add(h.codigo));
+  const cand = [...P.conceptos.values()].filter(c => c.hijos.length && !hijos.has(c.codigo));
+  return cand.length === 1 ? cand[0] : null;
+}
+
+function precioDesc(P, cod, pila = new Set()) {
+  const c = P.conceptos.get(norm(cod));
+  if (!c || !c.hijos.length || pila.has(c.codigo)) return null;
+  const pila2 = new Set(pila); pila2.add(c.codigo);
+  let acum = 0;
+  for (const h of c.hijos) {
+    const hc = P.conceptos.get(h.codigo);
+    if (!hc) continue;
+    // Auxiliar con descompuesto: su precio se redondea a céntimos, como en Presto
+    const sub = hc.precio !== null ? hc.precio : precioDesc(P, hc.codigo, pila2);
+    const p = (hc.precio !== null || sub === null ? sub : r2(sub)) || 0;
+    acum += esPorcentaje(hc) ? acum * fraccionPorcentaje(p, cantidad(h)) : cantidad(h) * p;
+  }
+  return acum;
+}
+function precio(P, cod) {
+  const c = P.conceptos.get(norm(cod));
+  if (!c) return null;
+  if (c.precio !== null) return c.precio;
+  const calc = precioDesc(P, cod);
+  // Como Presto: el precio que sale del descompuesto se redondea a céntimos
+  return calc === null ? null : r2(calc);
+}
+// Redondeo comercial a céntimos, misma fórmula que la versión Python
+const r2 = x => (x < 0 ? -1 : 1) * Math.floor(Math.abs(x) * 100 + 0.5 + 1e-9) / 100;
+
+function lineas(P) {
+  if (P._lineas) return P._lineas;
+  const out = [];
+  const R = raiz(P);
+  if (R) {
+    const visitar = (cap, ruta, anc, nivel) => {
+      for (const h of cap.hijos) {
+        const c = P.conceptos.get(h.codigo);
+        if (!c) continue;
+        if (esCapitulo(c)) {
+          if (anc.includes(c.codigo)) continue;
+          visitar(c, [...ruta, `${c.codigo} ${c.resumen}`.trim()], [...anc, c.codigo], nivel + 1);
+        } else {
+          const p = precio(P, c.codigo);
+          out.push({ capitulo: cap.codigo, ruta: ruta.join(" > "), codigo: c.codigo, unidad: c.unidad,
+                     resumen: c.resumen, medicion: cantidad(h), precio: p, nivel, ancestros: anc,
+                     importe: r2(cantidad(h) * (p || 0)) });
+        }
+      }
+    };
+    visitar(R, [], [R.codigo], 0);
+  }
+  P._lineas = out;
+  return out;
+}
+function capitulos(P) {
+  const out = [];
+  const R = raiz(P);
+  if (!R) return out;
+  const visitar = (cap, ruta, anc, nivel) => {
+    for (const h of cap.hijos) {
+      const c = P.conceptos.get(h.codigo);
+      if (c && esCapitulo(c) && !anc.includes(c.codigo)) {
+        const r = [...ruta, `${c.codigo} ${c.resumen}`.trim()];
+        out.push({ c, ruta: r.join(" > "), nivel: nivel + 1 });
+        visitar(c, r, [...anc, c.codigo], nivel + 1);
+      }
+    }
+  };
+  visitar(R, [], [R.codigo], 0);
+  return out;
+}
+function importeCap(P, cod) {
+  if (!P._imp) {
+    P._imp = new Map();
+    for (const l of lineas(P)) for (const a of l.ancestros) P._imp.set(a, (P._imp.get(a) || 0) + l.importe);
+  }
+  return P._imp.get(cod) || 0;
+}
+function pem(P) {
+  if (P._pem === undefined) P._pem = lineas(P).reduce((a, l) => a + l.importe, 0);
+  return P._pem;
+}
+
+/* ---------------------------- reglas ---------------------------- */
+const CONFIG = { tolAbs: 0.01, tolRel: 0.005, pesoPA: 0.02, pesoPartida: 0.10, maxNoUsados: 15 };
+const UNIDADES = new Set(["m","ml","m2","m²","m3","m³","ud","u","un","uds","und","kg","t","tn","h","l","pa","%","mes","dia","día","km","par","jgo","juego","pp","ha"]);
+const EQUIV = { ml: "m", "m²": "m2", "m³": "m3", u: "ud", un: "ud", uds: "ud", und: "ud", tn: "t", "día": "dia" };
+const SEVERIDADES = ["Error", "Aviso", "Info"];
+const unidadNorm = u => { u = u.trim().toLowerCase().replace(/\.+$/, ""); return EQUIV[u] || u; };
+const textoNorm = s => s.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9/]+/g, " ").trim().replace(/\s+/g, " ");
+const distinto = (a, b) => Math.abs(a - b) > Math.max(CONFIG.tolAbs, CONFIG.tolRel * Math.max(Math.abs(a), Math.abs(b)));
+function fmt(x, dec = 2) {
+  if (x === null || x === undefined) return "—";
+  return x.toLocaleString("es-ES", { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: "always" });
+}
+const I = (severidad, regla, titulo, codigo = "", capitulo = "", resumen = "", detalle = "") =>
+  ({ severidad, regla, titulo, codigo, capitulo, resumen, detalle });
+const unicas = P => { const v = new Map(); for (const l of lineas(P)) if (!v.has(l.codigo)) v.set(l.codigo, l); return [...v.values()]; };
+
+const REGLAS = [
+  function estructura(P) {
+    const out = [];
+    if (!raiz(P)) out.push(I("Error", "R00", "Sin concepto raíz", "", "", "", "No se encuentra el concepto raíz (código terminado en ##). No se puede recorrer el presupuesto."));
+    P.avisos.forEach(a => out.push(I("Aviso", "R00", "Aviso de lectura", "", "", "", a)));
+    return out;
+  },
+  function medicion(P) {
+    const out = [];
+    for (const l of lineas(P)) {
+      if (Math.abs(l.medicion) < 1e-9) out.push(I("Error", "R01", "Medición cero", l.codigo, l.ruta, l.resumen, "La partida está en el presupuesto pero no tiene medición."));
+      else if (l.medicion < 0) out.push(I("Error", "R17", "Medición negativa", l.codigo, l.ruta, l.resumen, `Medición total ${fmt(l.medicion)}.`));
+    }
+    return out;
+  },
+  P => lineas(P).filter(l => !l.precio).map(l => I("Error", "R02", "Precio cero", l.codigo, l.ruta, l.resumen, `Medición ${fmt(l.medicion)} ${l.unidad} sin precio: importe 0 €.`)),
+  function capVacio(P) {
+    const out = [];
+    for (const { c, ruta } of capitulos(P)) {
+      if (!c.hijos.length) out.push(I("Error", "R03", "Capítulo vacío", c.codigo, ruta, c.resumen, "El capítulo no contiene partidas."));
+      else if (importeCap(P, c.codigo) === 0) out.push(I("Aviso", "R03", "Capítulo con importe cero", c.codigo, ruta, c.resumen, "Tiene partidas pero su importe total es 0 €."));
+    }
+    return out;
+  },
+  function unidades(P) {
+    const out = [];
+    for (const l of unicas(P)) {
+      const u = l.unidad.trim();
+      if (!u) out.push(I("Error", "R04", "Unidad vacía", l.codigo, l.ruta, l.resumen, "La partida no tiene unidad de medida."));
+      else if (!UNIDADES.has(u.toLowerCase().replace(/\.+$/, ""))) out.push(I("Aviso", "R05", "Unidad no estándar", l.codigo, l.ruta, l.resumen, `Unidad «${u}». Revisa si es un error o normalízala (m, m2, m3, ud, kg...).`));
+    }
+    return out;
+  },
+  function unidadEnTexto(P) {
+    const re = /^\s*(m[23²³]?|ml|ud|u|kg|t|h|pa|l)\s*[.\-:]\s/i;
+    const out = [];
+    for (const l of unicas(P)) {
+      if (!l.unidad.trim()) continue;
+      const c = P.conceptos.get(l.codigo);
+      for (const [origen, txt] of [["resumen", c.resumen], ["texto", c.texto]]) {
+        const m = (txt || "").match(re);
+        if (m && unidadNorm(m[1]) !== unidadNorm(l.unidad)) {
+          out.push(I("Aviso", "R18", "Unidad del texto no coincide", l.codigo, l.ruta, l.resumen, `La partida está en «${l.unidad}» pero el ${origen} empieza por «${m[1]}».`));
+          break;
+        }
+      }
+    }
+    return out;
+  },
+  P => lineas(P).filter(l => !l.resumen.trim()).map(l => I("Error", "R06", "Resumen vacío", l.codigo, l.ruta, "", "La partida no tiene descripción corta.")),
+  function sinDefinir(P) {
+    const out = [];
+    for (const c of P.conceptos.values()) {
+      if (c.definido) continue;
+      const padres = [...P.conceptos.values()].filter(x => x.hijos.some(h => h.codigo === c.codigo)).map(x => x.codigo);
+      out.push(I("Error", "R07", "Concepto sin definir", c.codigo, "", "", `Se usa en ${padres.join(", ") || "—"} pero no tiene registro ~C (sin unidad, resumen ni precio).`));
+    }
+    return out;
+  },
+  function mediciones(P) {
+    const out = [];
+    const idx = new Map(lineas(P).map(l => [l.capitulo + "|" + l.codigo, l]));
+    for (const m of P.mediciones.values()) {
+      const l = idx.get(m.padre + "|" + m.hijo);
+      const ruta = l ? l.ruta : m.padre, res = l ? l.resumen : "";
+      if (l && m.total !== null && distinto(m.total, l.medicion))
+        out.push(I("Error", "R08", "Medición ~M distinta de la del presupuesto", m.hijo, ruta, res, `Total en mediciones ${fmt(m.total)} vs cantidad en capítulo ${fmt(l.medicion)}.`));
+      const s = sumaLineas(m);
+      if (cerosComoVacios(m)) continue;
+      if (s !== null && m.total !== null && distinto(s, m.total))
+        out.push(I("Error", "R08", "Líneas de medición no suman el total", m.hijo, ruta, res, `Suma de líneas ${fmt(s, 3)} vs total ${fmt(m.total, 3)} (diferencia ${fmt(m.total - s, 3)}).`));
+    }
+    return out;
+  },
+  function precioVsDesc(P) {
+    const out = [];
+    for (const l of unicas(P)) {
+      const c = P.conceptos.get(l.codigo);
+      if (c.precio === null || !c.hijos.length) continue;
+      const calc = precioDesc(P, l.codigo);
+      if (calc !== null && distinto(c.precio, calc))
+        out.push(I("Aviso", "R09", "Precio distinto del descompuesto", l.codigo, l.ruta, l.resumen, `Precio declarado ${fmt(c.precio)} € vs suma del descompuesto ${fmt(calc)} € (diferencia ${fmt(c.precio - calc)} €).`));
+    }
+    return out;
+  },
+  P => unicas(P).filter(l => !P.conceptos.get(l.codigo).hijos.length && l.unidad.trim().toUpperCase() !== "PA")
+        .map(l => I("Info", "R10", "Partida sin descompuesto", l.codigo, l.ruta, l.resumen, `Precio ${fmt(l.precio)} € sin justificar con mano de obra, maquinaria o materiales.`)),
+  P => unicas(P).filter(l => !P.conceptos.get(l.codigo).texto.trim())
+        .map(l => I("Info", "R11", "Partida sin texto descriptivo", l.codigo, l.ruta, l.resumen, "Sin texto largo (~T): difícil pedir ofertas o comparar con otras obras.")),
+  function repetidas(P) {
+    const ap = new Map();
+    for (const l of lineas(P)) { if (!ap.has(l.codigo)) ap.set(l.codigo, []); ap.get(l.codigo).push(l); }
+    const out = [];
+    for (const [cod, ls] of ap) {
+      if (ls.length < 2) continue;
+      const caps = [...new Set(ls.map(l => l.ruta))].sort();
+      const iguales = caps.length < ls.length;
+      out.push(I(iguales ? "Error" : "Aviso", "R12", iguales ? "Partida repetida en el mismo capítulo" : "Partida en varios capítulos",
+        cod, caps.join(" | "), ls[0].resumen,
+        "Aparece " + ls.map(l => `${fmt(l.medicion)} ${l.unidad} en ${l.capitulo}`).join(", ") + ". Comprueba que no se esté midiendo dos veces."));
+    }
+    return out;
+  },
+  function duplicadas(P) {
+    const g = new Map();
+    for (const l of lineas(P)) {
+      const t = textoNorm(l.resumen);
+      if (!t) continue;
+      const k = t + "|" + unidadNorm(l.unidad);
+      if (!g.has(k)) g.set(k, new Map());
+      if (!g.get(k).has(l.codigo)) g.get(k).set(l.codigo, l);
+    }
+    const out = [];
+    for (const m of g.values()) {
+      if (m.size < 2) continue;
+      const items = [...m.values()];
+      const precios = new Set(items.map(l => r2(l.precio || 0)));
+      let det = items.map(l => `${l.codigo} (${l.capitulo}) a ${fmt(l.precio)} €/${l.unidad}`).join("; ");
+      if (precios.size > 1) det += ". Mismo concepto con precios distintos.";
+      items.forEach(l => out.push(I("Aviso", "R13", "Descripción duplicada con distinto código", l.codigo, l.ruta, l.resumen, det)));
+    }
+    return out;
+  },
+  function pesos(P) {
+    const out = [], total = pem(P);
+    if (total <= 0) return out;
+    for (const l of lineas(P)) {
+      const peso = l.importe / total;
+      if (l.unidad.trim().toUpperCase() === "PA" && peso > CONFIG.pesoPA)
+        out.push(I("Aviso", "R15", "Partida alzada con mucho peso", l.codigo, l.ruta, l.resumen, `${fmt(l.importe)} € = ${fmt(peso * 100, 1)} % del PEM sin medición detallada.`));
+      else if (peso > CONFIG.pesoPartida)
+        out.push(I("Info", "R16", "Partida con mucho peso en el PEM", l.codigo, l.ruta, l.resumen, `${fmt(l.importe)} € = ${fmt(peso * 100, 1)} % del PEM. Conviene revisar precio y medición a fondo.`));
+    }
+    return out;
+  },
+  function descRaro(P) {
+    const out = [];
+    for (const l of unicas(P)) {
+      const c = P.conceptos.get(l.codigo);
+      for (const h of c.hijos) {
+        const hc = P.conceptos.get(h.codigo);
+        if (Math.abs(cantidad(h)) < 1e-12)
+          out.push(I("Aviso", "R20", "Rendimiento cero en descompuesto", c.codigo, l.ruta, c.resumen, `${h.codigo} (${hc ? hc.resumen : ""}) tiene rendimiento 0: no suma nada.`));
+        else if (hc && hc.definido && !hc.hijos.length && !hc.precio && !esPorcentaje(hc))
+          out.push(I("Aviso", "R21", "Recurso a precio cero", c.codigo, l.ruta, c.resumen, `${h.codigo} (${hc.resumen}) entra con ${fmt(cantidad(h), 3)} ${hc.unidad} pero vale 0 €.`));
+      }
+    }
+    return out;
+  },
+  function noUsados(P) {
+    const R = raiz(P);
+    const usados = new Set();
+    for (const c of P.conceptos.values()) c.hijos.forEach(h => usados.add(h.codigo));
+    const nu = [...P.conceptos.values()].filter(c => c.definido && !usados.has(c.codigo) && (!R || c.codigo !== R.codigo));
+    if (!nu.length) return [];
+    const ej = nu.slice(0, CONFIG.maxNoUsados).map(c => c.codigo).join(", ") + (nu.length > CONFIG.maxNoUsados ? " ..." : "");
+    return [I("Info", "R19", "Conceptos definidos que no se usan", "", "", "", `${nu.length} concepto(s) sin uso en el presupuesto: ${ej}`)];
+  },
+];
+
+function esBancoDePrecios(P) {
+  const ls = lineas(P);
+  return ls.length > 0 && ls.every(l => Math.abs(l.medicion) < 1e-9);
+}
+
+function auditar(P) {
+  let out = REGLAS.flatMap(r => r(P));
+  if (esBancoDePrecios(P)) {
+    // En un banco de precios no hay mediciones: quitamos el ruido que eso genera
+    out = out.filter(i => !(i.regla === "R01" || (i.regla === "R03" && i.titulo === "Capítulo con importe cero")));
+    out.push(I("Info", "R22", "Banco de precios sin mediciones", "", "", "",
+      `Ninguna de las ${lineas(P).length} partidas tiene medición. Parece un banco de precios o una biblioteca, no un presupuesto: se omiten los avisos de medición cero.`));
+  }
+  const ord = s => SEVERIDADES.indexOf(s);
+  out.sort((a, b) => ord(a.severidad) - ord(b.severidad) || a.regla.localeCompare(b.regla) || a.codigo.localeCompare(b.codigo));
+  return out;
+}
+
+const EJEMPLO_BC3 = String.raw`~V|EJEMPLO|FIEBDC-3/2020\28092026|Generador de pruebas|Presupuesto de prueba|ANSI|Ejemplo con errores sembrados|
+~C|OBRA##||Edificio de 12 viviendas - EJEMPLO||||
+~C|01#||Movimiento de tierras||||
+~C|02#||Cimentación||||
+~C|03#||Estructura||||
+~C|04#||Albañilería||||
+~C|05#||Carpintería exterior||||
+~C|06#||Gestión de residuos||||
+~D|OBRA##|01\1\1\02\1\1\03\1\1\04\1\1\05\1\1\06\1\1\|
+~D|01#|01.01\1\45.2\01.02\1\0\|
+~D|02#|02.01\1\32.5\02.02\1\2450\|
+~D|03#|03.01\1\620\03.02\1\12\|
+~D|04#|04.01\1\380\04.02\1\25\04.03\1\140\01.01\1\10\|
+~D|06#|06.01\1\1\|
+~C|01.01|m3|Excavación en zanjas en terreno compacto, por medios mecánicos|11.93|280926|0|
+~T|01.01|Excavación en zanjas de cimentación en terreno compacto, por medios mecánicos, incluso carga de tierras sobre camión.|
+~D|01.01|MO002\1\0.25\MQ001\1\0.15\%MA\1\2\|
+~M|01#\01.01|1\|45.2|\Zanja eje A\1\20\0.6\1.0\\Zanja eje B\1\30\0.6\1.0\\Zanja eje C\1\19\0.8\1.0\|
+~C|01.02|m2|Desbroce y limpieza del terreno|0.85|280926|0|
+~T|01.02|Desbroce y limpieza superficial del terreno con medios mecánicos.|
+~C|02.01|m3|Hormigón HA-25/B/20/IIa en zapatas|94.59|280926|0|
+~T|02.01|Hormigón armado HA-25/B/20/IIa en zapatas, vertido con bomba, vibrado y curado.|
+~D|02.01|MT001\1\1.05\MO001\1\0.3\MO002\1\0.3\MT_FALTA\1\1\|
+~M|02#\02.01|1\|32.5|\Zapatas Z1\8\1.5\1.5\0.8\\Zapatas Z2\6\1.8\1.8\0.8\|
+~C|02.02|kg|Acero B500S en armaduras|1.35|280926|0|
+~T|02.02|Acero corrugado B500S, cortado, doblado y colocado.|
+~D|02.02|MT002\1\1.05\MO001\1\0.01\|
+~C|03.01|m2|Forjado unidireccional de viguetas y bovedillas|0|280926|0|
+~T|03.01|Forjado unidireccional canto 25+5 cm.|
+~C|03.02|m3|Hormigón HA-25/B/20/IIa en zapatas|101.20|280926|0|
+~T|03.02|Hormigón armado en zapatas.|
+~C|04.01|m2|M3. Fábrica de ladrillo perforado de 1/2 pie|28.30|280926|0|
+~T|04.01|Fábrica de ladrillo cerámico perforado recibido con mortero M-5.|
+~D|04.01|MT003\1\55\MT004\1\30\MO001\1\0.6\MO002\1\0\|
+~M|04#\04.01|1\|380|\Planta baja\1\120\\3\\Remates\1\20\\1\|
+~C|04.02||Ayudas de albañilería a instalaciones|15.00|280926|0|
+~C|04.03|mts|Vierteaguas de piedra artificial|8.40|280926|0|
+~C|06.01|PA|Gestión de residuos de construcción y demolición|18000|280926|0|
+~T|06.01|Partida alzada de gestión de RCD según estudio de gestión.|
+~C|MO001|h|Oficial 1ª construcción|22.50|280926|1|
+~C|MO002|h|Peón ordinario construcción|19.80|280926|1|
+~C|MQ001|h|Retroexcavadora|45.00|280926|2|
+~C|MT001|m3|Hormigón HA-25/B/20/IIa|78.00|280926|3|
+~C|MT002|kg|Acero B500S|0.85|280926|3|
+~C|MT003|ud|Ladrillo perforado|0.22|280926|3|
+~C|MT004|kg|Mortero M-5|0.09|280926|3|
+~C|MT_SOBRANTE|ud|Material que nadie usa|3.00|280926|3|
+~C|%MA|%|Medios auxiliares|0.01|280926|0|
+`;
+</script>
+<script id="exportar-presto">
+/* ===================================================================== *
+ *  EXPORTACIÓN A EXCEL EN FORMATO PRESTO
+ *  Reproduce la hoja "Presupuesto" que saca Presto a Excel: capítulos con
+ *  color por nivel, partidas, líneas de medición (N × Longitud × Anchura ×
+ *  Altura), filas "Total" con fórmulas y separadores grises.
+ *  Necesita del parser: raiz, esCapitulo, precio, cantidad, r2, P.mediciones.
+ * ===================================================================== */
+const PRESTO = {
+  fuente: "Aptos Narrow",
+  magenta: "FFFF40FF",                  // Presto marca así las celdas con fórmula
+  nivel: ["FFBED2B7", "FFCADAC4", "FFD6E2D2", "FFE2EADF", "FFEEF2EC"],
+  partida: "FFFFEDDB",
+  separador: "FFC0C0C0",
+  anchos: { A: 11.1, B: 6.6, C: 6.7, D: 33.1, E: 71.7, F: 13.4, G: 8.4, H: 8.1, I: 7.7, J: 23.8, K: 8.4, L: 9.4, M: 11.5, N: 4.1 },   // L y M más anchas que en Presto: con precios reales no caben en 5,2
+  nf: { texto: "@", n: "#,##0.0?????????", dim: "#,##0.000", cant: "#,##0.000", cantCap: "#,##0", eur: "#,##0.00" },
+  caracteresPorLinea: 50,               // alto de fila del resumen; calibrado con un Excel de Presto (54) y con margen
+  altoLinea: 10.8,
+  maxFormula: 8000,
+};
+
+function lineasTexto(t, ancho) {
+  // Cuenta las líneas que ocupa un texto con ajuste por palabras
+  let n = 0, actual = 0;
+  for (const p of String(t || "").split(/\s+/).filter(Boolean)) {
+    let largo = p.length;
+    if (actual === 0) { n++; while (largo > ancho) { n++; largo -= ancho; } actual = largo; }
+    else if (actual + 1 + largo <= ancho) actual += 1 + largo;
+    else { n++; while (largo > ancho) { n++; largo -= ancho; } actual = largo; }
+  }
+  return Math.max(1, n);
+}
+
+// Valor de una línea de medición con la fórmula de Presto: los 0 cuentan como casilla vacía
+function valorLineaPresto(v) {
+  const fs = [v.n, v.l, v.a, v.h].map(x => x || 0);
+  if (!fs.some(x => x !== 0)) return 0;
+  return fs.reduce((a, x) => a * (x === 0 ? 1 : x), 1);
+}
+
+function libroPresto(P, ExcelJS, opciones = {}) {
+  const conPrecios = opciones.conPrecios !== false;
+  const R = raiz(P);
+  if (!R) throw new Error("El BC3 no tiene concepto raíz (##)");
+
+  const wb = new ExcelJS.Workbook();
+  wb.creator = "Herramientas BC3";
+  wb.calcProperties.fullCalcOnLoad = true;
+  const ws = wb.addWorksheet("Hoja1", { views: [{ state: "frozen", ySplit: 3, activeCell: "A4" }] });
+  for (const [col, w] of Object.entries(PRESTO.anchos)) ws.getColumn(col).width = w;
+
+  const fuente = (extra = {}) => ({ name: PRESTO.fuente, size: 8, ...extra });
+  const relleno = argb => ({ type: "pattern", pattern: "solid", fgColor: { argb } });
+  const arriba = { vertical: "top" };
+  let fila = 0;
+
+  const celda = (r, col, valor, { nf = null, negrita = false, formula = false, relleno: rl = null, ajuste = false } = {}) => {
+    const c = ws.getCell(`${col}${r}`);
+    c.value = valor;
+    c.font = fuente({ bold: negrita, ...(formula ? { color: { argb: PRESTO.magenta } } : {}) });
+    c.alignment = ajuste ? { vertical: "top", wrapText: true } : arriba;
+    if (nf) c.numFmt = nf;
+    if (rl) c.fill = relleno(rl);
+    return c;
+  };
+  const f = (formula, result) => ({ formula, result });
+  const nueva = () => ++fila;
+  const altoResumen = (r, texto) => {
+    const n = lineasTexto(texto, PRESTO.caracteresPorLinea);
+    if (n > 1) ws.getRow(r).height = r2(n * PRESTO.altoLinea * 100) / 100;
+  };
+  const separador = () => {
+    const r = nueva();
+    ws.getRow(r).height = 1.05;
+    for (const col of "ABCDEFGHIJKLM") ws.getCell(`${col}${r}`).fill = relleno(PRESTO.separador);
+  };
+  const sumaDeFilas = (filas, valores) => {
+    const total = valores.reduce((a, b) => a + b, 0);
+    if (!filas.length) return 0;
+    const txt = filas.map(r => `M${r}`).join("+");
+    return txt.length <= PRESTO.maxFormula ? f(txt, total) : r2(total);
+  };
+
+  // Cabecera
+  nueva(); celda(1, "A", R.resumen || R.codigo, { negrita: true }).font = { name: PRESTO.fuente, size: 10, bold: true };
+  nueva(); celda(2, "A", "Presupuesto").font = { name: PRESTO.fuente, size: 14, bold: true };
+  ws.getRow(2).height = 18;
+  nueva();
+  ["Código", "Nat", "Ud", "Resumen", "Comentario", "N", "Longitud", "Anchura", "Altura", "Cantidad", "CanPres", "Pres", "ImpPres"].forEach((t, i) => {
+    const c = ws.getCell(3, i + 1);
+    c.value = t;
+    c.font = { name: PRESTO.fuente, size: 10, bold: true, italic: true };
+    c.alignment = i === 3 ? { vertical: "top", wrapText: true } : arriba;
+  });
+
+  // Devuelve { fila de cabecera, importe }
+  function partida(c, cap, h) {
+    const med = P.mediciones.get(cap.codigo + "|" + c.codigo);
+    const lineas = med ? med.lineas : [];
+    const pu = conPrecios ? r2(precio(P, c.codigo) || 0) : 0;
+    const cab = nueva();
+    celda(cab, "A", c.codigo, { nf: PRESTO.nf.texto, relleno: PRESTO.partida });
+    celda(cab, "B", "Partida", { nf: PRESTO.nf.texto });
+    celda(cab, "C", c.unidad || "", { nf: PRESTO.nf.texto });
+    celda(cab, "D", c.resumen || "", { nf: PRESTO.nf.texto, ajuste: true });
+    altoResumen(cab, c.resumen);
+
+    if (!lineas.length) {
+      const q = cantidad(h);
+      const imp = r2(q * pu);
+      celda(cab, "K", q, { nf: PRESTO.nf.cant });
+      celda(cab, "L", pu, { nf: PRESTO.nf.eur });
+      celda(cab, "M", f(`ROUND(K${cab}*L${cab},2)`, imp), { nf: PRESTO.nf.eur, formula: true });
+      return { fila: cab, importe: imp };
+    }
+
+    let evaluable = true, primera = 0, ultima = 0, suma = 0;
+    for (const l of lineas) {
+      const r = nueva();
+      if (!primera) primera = r;
+      ultima = r;
+      celda(r, "E", l.comentario || (["1", "2"].includes(l.tipo) ? "Subtotal" : ""), { nf: PRESTO.nf.texto });
+      if (["1", "2"].includes(l.tipo)) continue;          // subtotales: solo texto, no suman
+      celda(r, "F", l.n || 0, { nf: PRESTO.nf.n });
+      celda(r, "G", l.l || 0, { nf: PRESTO.nf.dim });
+      celda(r, "H", l.a || 0, { nf: PRESTO.nf.dim });
+      celda(r, "I", l.h || 0, { nf: PRESTO.nf.dim });
+      if (l.tipo === "3") { evaluable = false; continue; }  // expresión: no se evalúa
+      const v = valorLineaPresto(l);
+      suma += v;
+      celda(r, "J", f(`OR(F${r}<>0,G${r}<>0,H${r}<>0,I${r}<>0)*(F${r} + (F${r} = 0))*(G${r} + (G${r} = 0))*(H${r} + (H${r} = 0))*(I${r} + (I${r} = 0))`, v),
+        { nf: PRESTO.nf.cant, formula: true });
+    }
+    const tot = nueva();
+    celda(tot, "J", `Total ${c.codigo}`, { nf: PRESTO.nf.texto, negrita: true });
+    let q;
+    if (evaluable) {
+      q = suma;
+      const fx = primera === ultima ? `J${primera}` : `SUM(J${primera}:J${ultima})`;
+      celda(tot, "K", f(fx, q), { nf: PRESTO.nf.cant, negrita: true, formula: true });
+    } else {
+      q = med.total ?? cantidad(h);                        // con expresiones, la cantidad del BC3
+      celda(tot, "K", q, { nf: PRESTO.nf.cant, negrita: true });
+    }
+    const imp = r2(q * pu);
+    celda(tot, "L", pu, { nf: PRESTO.nf.eur });
+    celda(tot, "M", f(`ROUND(K${tot}*L${tot},2)`, imp), { nf: PRESTO.nf.eur, negrita: true, formula: true });
+    celda(cab, "K", f(`K${tot}`, q), { nf: PRESTO.nf.cant, formula: true });
+    celda(cab, "L", f(`L${tot}`, pu), { nf: PRESTO.nf.eur, formula: true });
+    celda(cab, "M", f(`M${tot}`, imp), { nf: PRESTO.nf.eur, formula: true });
+    separador();
+    return { fila: cab, importe: imp };
+  }
+
+  // Cantidad de un capítulo: normalmente 1. Algunos generadores escriben ahí el importe del
+  // capítulo (cantidad = precio del propio capítulo); en ese caso se toma 1.
+  const cantidadCapitulo = (hc, h) => {
+    const q = cantidad(h);
+    if (q !== 1 && hc.precio !== null && Math.abs(hc.precio - q) < 0.011) return 1;
+    return q;
+  };
+
+  function capitulo(c, nivel, q, pila) {
+    const color = PRESTO.nivel[Math.min(nivel, PRESTO.nivel.length) - 1];
+    const cab = nueva();
+    const cfg = { negrita: true, relleno: color };
+    celda(cab, "A", c.codigo, { ...cfg, nf: PRESTO.nf.texto });
+    celda(cab, "B", "Capítulo", { ...cfg, nf: PRESTO.nf.texto });
+    celda(cab, "C", c.unidad || "", { ...cfg, nf: PRESTO.nf.texto });
+    celda(cab, "D", c.resumen || "", { ...cfg, nf: PRESTO.nf.texto, ajuste: true });
+    for (const col of "EFGHIJ") celda(cab, col, null, cfg);
+    altoResumen(cab, c.resumen);
+
+    const hijos = [];
+    for (const h of c.hijos) {
+      const hc = P.conceptos.get(h.codigo);
+      if (!hc) continue;
+      if (esCapitulo(hc)) {
+        if (pila.includes(hc.codigo)) continue;
+        hijos.push(capitulo(hc, nivel + 1, cantidadCapitulo(hc, h), [...pila, hc.codigo]));
+      } else {
+        hijos.push(partida(hc, c, h));
+      }
+    }
+    const tot = nueva();
+    const subtotal = hijos.reduce((a, x) => a + x.importe, 0);
+    const imp = r2(q * subtotal);
+    celda(tot, "J", `Total ${c.codigo}`, { nf: PRESTO.nf.texto, negrita: true });
+    celda(tot, "K", q, { nf: PRESTO.nf.cant });
+    celda(tot, "L", sumaDeFilas(hijos.map(x => x.fila), hijos.map(x => x.importe)), { nf: PRESTO.nf.eur, negrita: true, formula: true });
+    celda(tot, "M", f(`ROUND(K${tot}*L${tot},2)`, imp), { nf: PRESTO.nf.eur, negrita: true, formula: true });
+    celda(cab, "K", f(`K${tot}`, q), { ...cfg, nf: PRESTO.nf.cantCap, formula: true });
+    celda(cab, "L", f(`L${tot}`, subtotal), { ...cfg, nf: PRESTO.nf.eur, formula: true });
+    celda(cab, "M", f(`M${tot}`, imp), { ...cfg, nf: PRESTO.nf.eur, formula: true });
+    separador();
+    return { fila: cab, importe: imp };
+  }
+
+  // Cuerpo: capítulos de primer nivel (y partidas sueltas colgando de la raíz, si las hay)
+  const hijos = [];
+  for (const h of R.hijos) {
+    const hc = P.conceptos.get(h.codigo);
+    if (!hc) continue;
+    hijos.push(esCapitulo(hc) ? capitulo(hc, 1, cantidadCapitulo(hc, h), [R.codigo, hc.codigo]) : partida(hc, R, h));
+  }
+  const tot = nueva();
+  const total = r2(hijos.reduce((a, x) => a + x.importe, 0));
+  celda(tot, "J", `Total ${R.codigo}`, { nf: PRESTO.nf.texto, negrita: true });
+  celda(tot, "K", 1, { nf: PRESTO.nf.cant });
+  celda(tot, "L", sumaDeFilas(hijos.map(x => x.fila), hijos.map(x => x.importe)), { nf: PRESTO.nf.eur, negrita: true, formula: true });
+  celda(tot, "M", f(`ROUND(K${tot}*L${tot},2)`, total), { nf: PRESTO.nf.eur, negrita: true, formula: true });
+  separador();
+
+  // Desplegable de naturaleza en la columna B, como Presto
+  ws.dataValidations.add(`B4:B${fila}`, {
+    type: "list", allowBlank: true, showInputMessage: true, showErrorMessage: true,
+    formulae: ['"Capítulo,Partida,Mano de obra,Maquinaria,Material,Otros,Tarea,"'],
+  });
+  return { wb, total, filas: fila };
+}
+</script>
+<script id="editor-nucleo">
+/* ===================================================================== *
+ *  EDITOR BC3 — NÚCLEO
+ *  Modelo editable sobre el parser, deshacer/rehacer y escritura del BC3.
+ *
+ *  Principio de la escritura: todo registro que no se ha tocado sale tal
+ *  cual estaba en el archivo original (mismos bytes). Solo se regeneran los
+ *  ~C ~D ~M ~T ~K de lo que se ha editado, conservando de cada registro los
+ *  campos que el editor no maneja (sinónimos, varios precios, fechas,
+ *  posición y etiqueta de mediciones...). Los registros de otros tipos
+ *  (~V ~X ~L ~G ~E ~O ~R ~B ~A ~F ~P ~Q ~J ~W ~Y ~N) se copian sin cambios.
+ *  Necesita del parser: leerBC3, norm, num, raiz, esRaiz, esCapitulo,
+ *  esPorcentaje, precio, precioDesc, cantidad, importeCap, pem, r2,
+ *  cerosComoVacios, valorLinea, sumaLineas, fraccionPorcentaje.
+ * ===================================================================== */
+
+const ED = {
+  P: null, nombre: "", cod: "windows-1252",
+  prefijo: "", regs: [],                  // registros originales en orden
+  sucios: { C: new Set(), D: new Set(), M: new Set(), T: new Set() },
+  k: null, kSucio: false,                 // GG, BI, baja, IVA... (registro ~K)
+  ds: 2,                                  // decimales de las mediciones (~K DS)
+  deshacer: [], rehacer: [], cambios: 0,
+  fijadas: [],                            // partidas cuyo precio del BC3 no cuadra con su descompuesto
+};
+
+/* ------------------------------ utilidades ------------------------------ */
+const limpiarCampo = s => String(s ?? "").replace(/\|/g, "/").replace(/\\/g, "/").replace(/~/g, "-").replace(/\r?\n/g, " ").trim();
+const limpiarTexto = s => String(s ?? "").replace(/\|/g, "/").replace(/\\/g, "/").replace(/~/g, "-").replace(/\r\n/g, "\n").trim();
+function numBC3(x) {
+  if (x === null || x === undefined || !Number.isFinite(x)) return "";
+  let s = String(Math.round(x * 1e6) / 1e6);
+  if (/e/i.test(s)) s = x.toFixed(6).replace(/\.?0+$/, "");
+  return s;
+}
+function redondear(x, dec) {
+  const f = 10 ** dec;
+  return (x < 0 ? -1 : 1) * Math.floor(Math.abs(x) * f + 0.5 + 1e-9) / f;
+}
+const decimales = x => { const s = numBC3(x); const i = s.indexOf("."); return i < 0 ? 0 : s.length - i - 1; };
+const codRaw = cod => { const c = ED.P.conceptos.get(cod); return c ? c.raw : cod; };
+const claveM = (padre, hijo) => padre + "|" + hijo;
+
+function invalidar() {
+  const P = ED.P;
+  P._lineas = null; P._imp = null; P._pem = undefined;
+}
+function marcar(cod) { ED.sucios.C.add(cod); ED.sucios.D.add(cod); ED.sucios.T.add(cod); }
+function marcarM(clave) { ED.sucios.M.add(clave); }
+
+/* -------------------------- índice de registros -------------------------- */
+function indexarRegistros(texto) {
+  const inicios = [];
+  for (let i = 0; i < texto.length; i++) {
+    if (texto.charCodeAt(i) === 126 /* ~ */ && (i === 0 || texto.charCodeAt(i - 1) === 10)) inicios.push(i);
+  }
+  const prefijo = inicios.length ? texto.slice(0, inicios[0]) : texto;
+  const regs = inicios.map((ini, j) => {
+    const raw = texto.slice(ini, j + 1 < inicios.length ? inicios[j + 1] : texto.length);
+    const tipo = raw.charAt(1).toUpperCase();
+    const cs = raw.replace(/[\r\n\x1a]+$/, "").slice(3).split("|");
+    let clave = "";
+    if (tipo === "C") clave = norm((cs[0] || "").split("\\")[0]);
+    else if (tipo === "D" || tipo === "T") clave = norm(cs[0] || "");
+    else if (tipo === "M") {
+      const cods = (cs[0] || "").split("\\");
+      clave = cods.length >= 2 ? claveM(norm(cods[0]), norm(cods[1])) : claveM("", norm(cods[0]));
+    } else if (tipo === "K") clave = "K";
+    return { tipo, clave, raw };
+  });
+  return { prefijo, regs };
+}
+
+function leerK(raw) {
+  const k = { ci: null, gg: null, bi: null, baja: null, iva: null, ds: 2 };
+  if (!raw) return k;
+  const cs = raw.replace(/[\r\n\x1a]+$/, "").slice(3).split("|");
+  const b0 = (cs[0] || "").split("\\");
+  const ds = parseInt(b0[2], 10);
+  if (Number.isInteger(ds) && ds >= 0 && ds <= 6) k.ds = ds;
+  const p = (cs[1] || "").split("\\").map(num);
+  [k.ci, k.gg, k.bi, k.baja, k.iva] = [p[0] ?? null, p[1] ?? null, p[2] ?? null, p[3] ?? null, p[4] ?? null];
+  return k;
+}
+
+/* --------------------------------- abrir --------------------------------- */
+function abrirEditor(texto, nombre, codificacion) {
+  const P = leerBC3(texto, nombre, codificacion);
+  const { prefijo, regs } = indexarRegistros(texto);
+  Object.assign(ED, {
+    P, nombre, cod: codificacion, prefijo, regs,
+    sucios: { C: new Set(), D: new Set(), M: new Set(), T: new Set() },
+    kSucio: false, deshacer: [], rehacer: [], cambios: 0, fijadas: [],
+  });
+  const regK = regs.find(r => r.tipo === "K");
+  ED.k = leerK(regK && regK.raw);
+  ED.ds = ED.k.ds;
+
+  // Registros duplicados o ~D que el parser ha completado: se regeneran
+  const vistos = { C: new Set(), D: new Set(), M: new Set(), T: new Set() };
+  for (const r of regs) {
+    if (!vistos[r.tipo]) continue;
+    if (vistos[r.tipo].has(r.clave)) {
+      if (r.tipo === "M") marcarM(r.clave); else ED.sucios[r.tipo].add(r.clave);
+    }
+    vistos[r.tipo].add(r.clave);
+    if (r.tipo === "D") {
+      const c = P.conceptos.get(r.clave);
+      const cs = r.raw.replace(/[\r\n\x1a]+$/, "").slice(3).split("|");
+      let trozos = (cs[1] || "").split("\\"), paso = 3;
+      if (!(cs[1] || "").trim() && (cs[2] || "").trim()) { trozos = cs[2].split("\\"); paso = 4; }
+      let n = 0;
+      for (let i = 0; i < trozos.length - 1; i += paso) if (trozos[i].trim()) n++;
+      if (c && c.hijos.length !== n) ED.sucios.D.add(r.clave);
+    }
+  }
+
+  // Partidas con descompuesto: si su precio cuadra con el descompuesto, a partir de ahora se calcula
+  // (cambiar un recurso cambia la partida, como en Presto). Si no cuadra, se respeta el precio del BC3
+  // como precio fijado y se avisa; el usuario decide si lo recalcula.
+  const fijadas = [];
+  for (const c of P.conceptos.values()) {
+    if (!c.hijos.length || esCapitulo(c) || esPorcentaje(c) || c.precio === null) continue;
+    const calc = precioDesc(P, c.codigo);
+    if (calc !== null && Math.abs(r2(calc) - c.precio) > 0.001) fijadas.push({ codigo: c.codigo, declarado: c.precio, calculado: r2(calc) });
+    else c.precio = null;
+  }
+  ED.fijadas = fijadas;
+  for (const m of P.mediciones.values()) m.lax = cerosComoVacios(m);
+  invalidar();
+  return ED;
+}
+
+function nuevoPresupuestoTexto() {
+  const hoy = new Date();
+  const f = String(hoy.getDate()).padStart(2, "0") + String(hoy.getMonth() + 1).padStart(2, "0") + hoy.getFullYear();
+  return [
+    `~V|Herramientas BC3|FIEBDC-3/2016\\${f}|Editor BC3||ANSI|`,
+    "~K|\\2\\2\\3\\2\\2\\2\\2\\EUR\\|0\\13\\6\\0\\21|",
+    "~C|OBRA##||Nuevo presupuesto|0||0|",
+    "~C|01#||Capítulo 1|0||0|",
+    "~D|OBRA##|01#\\1\\1\\|",
+    "",
+  ].join("\r\n");
+}
+
+/* ------------------------------ deshacer ------------------------------ */
+const clonC = c => c && { ...c, hijos: c.hijos.map(h => ({ ...h })) };
+const clonM = m => m && { ...m, lineas: m.lineas.map(l => ({ ...l })) };
+function foto(cods, meds, conK) {
+  const P = ED.P;
+  return {
+    c: [...new Set(cods)].map(cod => [cod, clonC(P.conceptos.get(cod))]),
+    m: [...new Set(meds)].map(k => [k, clonM(P.mediciones.get(k))]),
+    k: conK ? { ...ED.k } : null,
+  };
+}
+function restaurar(f) {
+  const P = ED.P;
+  for (const [cod, c] of f.c) {
+    if (c) P.conceptos.set(cod, clonC(c)); else P.conceptos.delete(cod);
+    marcar(cod);
+  }
+  for (const [k, m] of f.m) {
+    if (m) P.mediciones.set(k, clonM(m)); else P.mediciones.delete(k);
+    marcarM(k);
+  }
+  if (f.k) { ED.k = { ...f.k }; ED.kSucio = true; }
+  invalidar();
+}
+// Ejecuta una edición guardando cómo estaban los conceptos y mediciones afectados
+function transaccion(desc, afectados, fn) {
+  const { c = [], m = [], k = false } = afectados;
+  const antes = foto(c, m, k);
+  let r;
+  try { r = fn(); }
+  catch (e) { restaurar(antes); throw e; }
+  const despues = foto(c, m, k);
+  for (const cod of c) marcar(cod);
+  for (const key of m) marcarM(key);
+  if (k) ED.kSucio = true;
+  ED.deshacer.push({ desc, antes, despues });
+  if (ED.deshacer.length > 300) ED.deshacer.shift();
+  ED.rehacer = [];
+  ED.cambios++;
+  invalidar();
+  return r;
+}
+function deshacer() {
+  const t = ED.deshacer.pop();
+  if (!t) return null;
+  restaurar(t.antes); ED.rehacer.push(t); ED.cambios++;
+  return t.desc;
+}
+function rehacer() {
+  const t = ED.rehacer.pop();
+  if (!t) return null;
+  restaurar(t.despues); ED.deshacer.push(t); ED.cambios++;
+  return t.desc;
+}
+
+class ErrorEdicion extends Error {}
+const fallo = msg => { throw new ErrorEdicion(msg); };
+
+/* ------------------------- consultas de apoyo ------------------------- */
+function padresDe(cod) {
+  const out = [];
+  for (const c of ED.P.conceptos.values()) if (c.hijos.some(h => h.codigo === cod)) out.push(c.codigo);
+  return out;
+}
+function referencias() {
+  const n = new Map();
+  for (const c of ED.P.conceptos.values()) for (const h of c.hijos) n.set(h.codigo, (n.get(h.codigo) || 0) + 1);
+  return n;
+}
+function subarbol(cod) {
+  // Códigos que cuelgan de cod (incluido), sin repetir
+  const out = [], vistos = new Set([cod]), cola = [cod];
+  while (cola.length) {
+    const x = cola.shift(); out.push(x);
+    const c = ED.P.conceptos.get(x);
+    if (c) for (const h of c.hijos) if (!vistos.has(h.codigo)) { vistos.add(h.codigo); cola.push(h.codigo); }
+  }
+  return out;
+}
+const medsDePadre = cods => { const s = new Set(cods); return [...ED.P.mediciones.keys()].filter(k => s.has(k.split("|")[0])); };
+const medsConCodigo = cod => [...ED.P.mediciones.keys()].filter(k => { const [a, b] = k.split("|"); return a === cod || b === cod; });
+function codigoValido(cod) {
+  if (!cod) return "El código no puede estar vacío.";
+  if (/[|\\~#\s]/.test(cod)) return "El código no puede llevar espacios ni los caracteres | \\ ~ #.";
+  if (cod.length > 20) return "El código no puede pasar de 20 caracteres.";
+  return null;
+}
+function codigoLibre(base) {
+  let i = 1, cod;
+  do { cod = `${base}${String(i).padStart(2, "0")}`; i++; } while (ED.P.conceptos.has(cod));
+  return cod;
+}
+function siguienteCodigoHijo(padre, capitulo) {
+  const P = ED.P, R = raiz(P);
+  const c = P.conceptos.get(padre);
+  const base = R && padre === R.codigo ? "" : padre + ".";
+  const usados = new Set(c.hijos.map(h => h.codigo));
+  for (let i = c.hijos.length + 1; i < 1000; i++) {
+    const cod = base + String(i).padStart(capitulo || !base ? 2 : 3, "0");
+    if (!P.conceptos.has(cod) && !usados.has(cod)) return cod;
+  }
+  return codigoLibre(base || "N");
+}
+function nuevoConcepto(cod, { capitulo = false, unidad = "", resumen = "", precio = 0, tipo = "0" } = {}) {
+  const c = { codigo: cod, raw: capitulo ? cod + "#" : cod, unidad, resumen, precio, fecha: "", tipo, texto: "", hijos: [], definido: true };
+  ED.P.conceptos.set(cod, c);
+  return c;
+}
+// Cantidad de una partida en un capítulo a partir de sus líneas de medición
+function totalMedicion(m) {
+  const s = sumaLineas(m, !!m.lax);
+  return s === null ? m.total : redondear(s, ED.ds);
+}
+
+/* ------------------------------- ediciones ------------------------------- */
+// Campos de un concepto: unidad, resumen, texto, precio (sin descompuesto), tipo
+function editarCampo(cod, campo, valor) {
+  const c = ED.P.conceptos.get(cod) || fallo(`No existe ${cod}`);
+  if (campo === "precio" && valor !== null && !Number.isFinite(valor)) fallo("Escribe un número.");
+  return transaccion(`Cambiar ${campo} de ${cod}`, { c: [cod] }, () => {
+    if (campo === "texto") c.texto = limpiarTexto(valor);
+    else if (campo === "precio") c.precio = valor;
+    else c[campo] = limpiarCampo(valor);
+  });
+}
+
+function renombrar(viejo, nuevo) {
+  nuevo = String(nuevo || "").trim();
+  if (nuevo === viejo) return;
+  const err = codigoValido(nuevo); if (err) fallo(err);
+  const P = ED.P;
+  if (P.conceptos.has(nuevo)) fallo(`Ya existe un concepto con el código ${nuevo}.`);
+  const padres = padresDe(viejo);
+  const meds = medsConCodigo(viejo);
+  const medsNuevas = meds.map(k => k.split("|").map(x => (x === viejo ? nuevo : x)).join("|"));
+  return transaccion(`Renombrar ${viejo} a ${nuevo}`, { c: [viejo, nuevo, ...padres], m: [...meds, ...medsNuevas] }, () => {
+    const c = P.conceptos.get(viejo);
+    P.conceptos.delete(viejo);
+    const sufijo = (c.raw.match(/#+$/) || [""])[0];
+    P.conceptos.set(nuevo, { ...c, codigo: nuevo, raw: nuevo + sufijo });
+    for (const p of padres) for (const h of P.conceptos.get(p).hijos) if (h.codigo === viejo) h.codigo = nuevo;
+    meds.forEach((k, i) => {
+      const m = P.mediciones.get(k);
+      P.mediciones.delete(k);
+      const [pa, hi] = medsNuevas[i].split("|");
+      P.mediciones.set(medsNuevas[i], { ...m, padre: pa, hijo: hi });
+    });
+  });
+}
+
+// Medición directa de una partida sin líneas
+function editarCantidad(padre, i, q) {
+  if (!Number.isFinite(q)) fallo("Escribe un número.");
+  const P = ED.P, cp = P.conceptos.get(padre), h = cp.hijos[i];
+  const k = claveM(padre, h.codigo);
+  return transaccion(`Medición de ${h.codigo}`, { c: [padre], m: [k] }, () => {
+    if (h.factor === 0) h.factor = 1;
+    h.rendimiento = q / h.factor;
+    const m = P.mediciones.get(k);
+    if (m) m.total = q;
+  });
+}
+
+function aplicarMedicion(padre, i, m) {
+  const h = ED.P.conceptos.get(padre).hijos[i];
+  const q = totalMedicion(m);
+  m.total = q;
+  if (h.factor === 0) h.factor = 1;
+  h.rendimiento = q / h.factor;
+}
+function editarLinea(padre, i, j, campo, valor) {
+  const P = ED.P, h = P.conceptos.get(padre).hijos[i], k = claveM(padre, h.codigo);
+  return transaccion(`Línea de medición de ${h.codigo}`, { c: [padre], m: [k] }, () => {
+    const m = P.mediciones.get(k), l = m.lineas[j];
+    if (campo === "comentario") l.comentario = limpiarCampo(valor);
+    else { if (valor !== null && !Number.isFinite(valor)) fallo("Escribe un número."); l[campo] = valor; }
+    aplicarMedicion(padre, i, m);
+  });
+}
+function anadirLinea(padre, i, linea = {}) {
+  const P = ED.P, h = P.conceptos.get(padre).hijos[i], k = claveM(padre, h.codigo);
+  return transaccion(`Añadir línea a ${h.codigo}`, { c: [padre], m: [k] }, () => {
+    let m = P.mediciones.get(k);
+    if (!m) {
+      m = { padre, hijo: h.codigo, total: cantidad(h), lineas: [], lax: false };
+      P.mediciones.set(k, m);
+      // Si la partida ya tenía cantidad, la primera línea la conserva
+      if (cantidad(h) && !Object.keys(linea).length) linea = { comentario: "", n: cantidad(h) };
+    }
+    m.lineas.push({ tipo: "", comentario: "", n: null, l: null, a: null, h: null, ...linea });
+    aplicarMedicion(padre, i, m);
+  });
+}
+function borrarLinea(padre, i, j) {
+  const P = ED.P, h = P.conceptos.get(padre).hijos[i], k = claveM(padre, h.codigo);
+  return transaccion(`Borrar línea de ${h.codigo}`, { c: [padre], m: [k] }, () => {
+    const m = P.mediciones.get(k);
+    m.lineas.splice(j, 1);
+    if (!m.lineas.length) { P.mediciones.delete(k); h.factor = 1; h.rendimiento = 0; }
+    else aplicarMedicion(padre, i, m);
+  });
+}
+
+// Descompuesto
+function editarRendimiento(cod, j, q) {
+  if (!Number.isFinite(q)) fallo("Escribe un número.");
+  const c = ED.P.conceptos.get(cod);
+  return transaccion(`Rendimiento en ${cod}`, { c: [cod] }, () => {
+    const h = c.hijos[j];
+    if (h.factor === 0) h.factor = 1;
+    h.rendimiento = q / h.factor;
+    c.precio = null;
+  });
+}
+// Porcentaje de un concepto % (medios auxiliares...). Solo cambia el rendimiento de esta línea:
+// el precio del concepto % es común a todas las partidas.
+function editarPorcentaje(cod, j, pct) {
+  if (!Number.isFinite(pct)) fallo("Escribe un número.");
+  const P = ED.P, c = P.conceptos.get(cod), h = c.hijos[j], hc = P.conceptos.get(h.codigo);
+  const p = hc.precio || 0, f = pct / 100;
+  let q;
+  if (!p) q = f;                                  // CYPE: precio 0, rendimiento 0,02
+  else if (Math.abs(p) < 1) q = f / p;            // Presto: precio 0,01, rendimiento 2
+  else if (Math.abs(cantidad(h)) < 1) q = f;      // Presto 7: precio 6, rendimiento 0,06
+  else q = f * 100 / p;                           // otros: precio 2, rendimiento 1
+  return transaccion(`Porcentaje en ${cod}`, { c: [cod] }, () => { h.factor = 1; h.rendimiento = q; c.precio = null; });
+}
+// Vuelve a calcular el precio con el descompuesto (quita el precio fijado)
+function usarDescompuesto(cod) {
+  const c = ED.P.conceptos.get(cod);
+  if (!c.hijos.length) fallo("Esta partida no tiene descompuesto.");
+  return transaccion(`Precio de ${cod} desde su descompuesto`, { c: [cod] }, () => { c.precio = null; });
+}
+const esFijada = c => !!(c && c.hijos.length && c.precio !== null && !esCapitulo(c) && !esPorcentaje(c));
+const porcentajeDe = (h, hc) => fraccionPorcentaje(hc.precio || 0, cantidad(h)) * 100;
+
+function anadirRecurso(cod, { codigo, tipo = "3", unidad = "", resumen = "", precio = 0, rendimiento = 1 }) {
+  const P = ED.P, c = P.conceptos.get(cod);
+  codigo = String(codigo || "").trim();
+  const err = codigoValido(codigo); if (err) fallo(err);
+  if (codigo === cod) fallo("Una partida no puede contenerse a sí misma.");
+  const existe = P.conceptos.get(codigo);
+  if (existe && esCapitulo(existe)) fallo(`${codigo} es un capítulo.`);
+  if (existe && subarbol(codigo).includes(cod)) fallo(`${codigo} contiene a ${cod}: se formaría un bucle.`);
+  if (!Number.isFinite(rendimiento)) fallo("El rendimiento tiene que ser un número.");
+  return transaccion(`Añadir ${codigo} a ${cod}`, { c: [cod, codigo] }, () => {
+    if (!existe) nuevoConcepto(codigo, { unidad: limpiarCampo(unidad), resumen: limpiarCampo(resumen), precio: Number.isFinite(precio) ? precio : 0, tipo });
+    const precioAntes = precio_(cod);
+    const sinDesc = !c.hijos.length;
+    c.hijos.push({ codigo, factor: 1, rendimiento });
+    c.precio = null;   // a partir de ahora el precio sale del descompuesto
+    return { sinDesc, precioAntes };
+  });
+}
+const precio_ = cod => precio(ED.P, cod);
+function borrarRecurso(cod, j) {
+  const P = ED.P, c = P.conceptos.get(cod), hijo = c.hijos[j].codigo;
+  const quedaria = P.conceptos.get(hijo);
+  const huerfano = (referencias().get(hijo) || 0) <= 1 && quedaria && !quedaria.hijos.length;
+  return transaccion(`Quitar ${hijo} de ${cod}`, { c: [cod, hijo] }, () => {
+    const precioAntes = precio_(cod);
+    c.hijos.splice(j, 1);
+    c.precio = c.hijos.length ? null : precioAntes;   // sin recursos se queda como precio cerrado
+    if (huerfano) P.conceptos.delete(hijo);           // recurso que ya no usa nadie
+  });
+}
+function precioCerrado(cod) {
+  const P = ED.P, c = P.conceptos.get(cod);
+  const afectados = [cod, ...c.hijos.map(h => h.codigo)];
+  const refs = referencias();
+  return transaccion(`Precio cerrado en ${cod}`, { c: afectados }, () => {
+    c.precio = precio_(cod) || 0;
+    for (const h of c.hijos) {
+      const hc = P.conceptos.get(h.codigo);
+      if (hc && (refs.get(h.codigo) || 0) <= 1 && !hc.hijos.length) P.conceptos.delete(h.codigo);
+    }
+    c.hijos = [];
+  });
+}
+
+// Estructura
+function anadirHijo(padre, { capitulo = false, codigo = null } = {}) {
+  const P = ED.P, cp = P.conceptos.get(padre);
+  if (!cp || !(esCapitulo(cp) || esRaiz(cp))) fallo("Solo se puede añadir dentro de un capítulo.");
+  const cod = codigo || siguienteCodigoHijo(padre, capitulo);
+  if (P.conceptos.has(cod)) fallo(`Ya existe ${cod}.`);
+  return transaccion(capitulo ? `Añadir capítulo ${cod}` : `Añadir partida ${cod}`, { c: [padre, cod] }, () => {
+    nuevoConcepto(cod, capitulo ? { capitulo: true, resumen: "Nuevo capítulo" } : { unidad: "ud", resumen: "Nueva partida" });
+    cp.hijos.push({ codigo: cod, factor: 1, rendimiento: capitulo ? 1 : 0 });
+    return cod;
+  });
+}
+function eliminarHijo(padre, i) {
+  const P = ED.P, cp = P.conceptos.get(padre), h = cp.hijos[i];
+  const sub = subarbol(h.codigo);
+  const meds = [...medsDePadre(sub), ...medsConCodigo(h.codigo)];
+  return transaccion(`Eliminar ${h.codigo}`, { c: [padre, ...sub], m: meds }, () => {
+    cp.hijos.splice(i, 1);
+    if (!cp.hijos.some(x => x.codigo === h.codigo)) P.mediciones.delete(claveM(padre, h.codigo));
+    // Quita lo que ha quedado sin usar dentro de lo eliminado
+    const refs = referencias();
+    const R = raiz(P);
+    for (const cod of sub) {
+      if ((refs.get(cod) || 0) > 0 || (R && cod === R.codigo)) continue;
+      const c = P.conceptos.get(cod);
+      if (!c) continue;
+      for (const x of c.hijos) refs.set(x.codigo, (refs.get(x.codigo) || 1) - 1);
+      for (const k of medsDePadre([cod])) P.mediciones.delete(k);
+      P.conceptos.delete(cod);
+    }
+  });
+}
+function moverHijo(padre, i, delta) {
+  const cp = ED.P.conceptos.get(padre), j = i + delta;
+  if (j < 0 || j >= cp.hijos.length) return;
+  return transaccion(`Mover ${cp.hijos[i].codigo}`, { c: [padre] }, () => {
+    const [h] = cp.hijos.splice(i, 1);
+    cp.hijos.splice(j, 0, h);
+  });
+}
+function moverA(padre, i, destino) {
+  const P = ED.P, cp = P.conceptos.get(padre), cd = P.conceptos.get(destino), h = cp.hijos[i];
+  if (!cd || !(esCapitulo(cd) || esRaiz(cd))) fallo("El destino tiene que ser un capítulo.");
+  if (destino === padre) return;
+  if (subarbol(h.codigo).includes(destino)) fallo("No se puede mover un capítulo dentro de sí mismo.");
+  if (cd.hijos.some(x => x.codigo === h.codigo)) fallo(`${h.codigo} ya está en ${destino}.`);
+  const kV = claveM(padre, h.codigo), kN = claveM(destino, h.codigo);
+  return transaccion(`Mover ${h.codigo} a ${destino}`, { c: [padre, destino], m: [kV, kN] }, () => {
+    cp.hijos.splice(i, 1);
+    cd.hijos.push(h);
+    const m = P.mediciones.get(kV);
+    if (m && !cp.hijos.some(x => x.codigo === h.codigo)) {
+      P.mediciones.delete(kV);
+      P.mediciones.set(kN, { ...m, padre: destino });
+    }
+  });
+}
+
+// Licitación (~K)
+function editarK(campo, valor) {
+  if (valor !== null && !Number.isFinite(valor)) fallo("Escribe un número.");
+  return transaccion(`Cambiar ${campo.toUpperCase()}`, { k: true }, () => { ED.k[campo] = valor; });
+}
+function resumenLicitacion() {
+  const k = ED.k, PEM = r2(pem(ED.P));
+  const gg = r2(PEM * (k.gg || 0) / 100), bi = r2(PEM * (k.bi || 0) / 100);
+  const pbl = r2(PEM + gg + bi);
+  const baja = r2(pbl * (k.baja || 0) / 100);
+  const oferta = r2(pbl - baja);
+  const iva = r2(oferta * (k.iva || 0) / 100);
+  return { PEM, gg, bi, pbl, baja, oferta, iva, total: r2(oferta + iva) };
+}
+
+/* --------------------------- ajuste de precios --------------------------- */
+// Conceptos con precio propio (recursos y partidas sin descompuesto) de los que depende un ámbito
+function preciosHoja(ambito) {
+  const P = ED.P, R = raiz(P);
+  const out = new Set(), vistos = new Set();
+  const bajar = cod => {
+    if (vistos.has(cod)) return; vistos.add(cod);
+    const c = P.conceptos.get(cod);
+    if (!c || esPorcentaje(c)) return;
+    if (esFijada(c)) { if (c.precio) out.add(cod); return; }
+    if (c.hijos.length && !esCapitulo(c) && !esRaiz(c)) { c.hijos.forEach(h => bajar(h.codigo)); return; }
+    if (esCapitulo(c) || esRaiz(c)) { c.hijos.forEach(h => bajar(h.codigo)); return; }
+    if (c.precio !== null && c.precio !== 0) out.add(cod);
+  };
+  bajar(ambito || (R && R.codigo));
+  return [...out];
+}
+function importeAmbito(ambito) {
+  const R = raiz(ED.P);
+  return !ambito || (R && ambito === R.codigo) ? pem(ED.P) : importeCap(ED.P, ambito);
+}
+function conPrecios(hojas, k, fn) {
+  // Aplica k temporalmente a los precios hoja, ejecuta fn y deja todo como estaba
+  const P = ED.P, orig = hojas.map(cod => P.conceptos.get(cod).precio);
+  hojas.forEach((cod, i) => { const c = P.conceptos.get(cod); c.precio = precioAjustado(c, orig[i], k); });
+  invalidar();
+  try { return fn(); }
+  finally { hojas.forEach((cod, i) => { P.conceptos.get(cod).precio = orig[i]; }); invalidar(); }
+}
+function precioAjustado(c, p, k) {
+  // Partidas sin descompuesto a céntimos; recursos con sus decimales (mín. 2, máx. 4)
+  const dec = c.hijos.length ? 2 : Math.min(4, Math.max(2, decimales(p)));
+  return redondear(p * k, dec);
+}
+function simularAjuste({ modo, valor, ambito }) {
+  const hojas = preciosHoja(ambito);
+  const antesAmb = importeAmbito(ambito), antesPEM = pem(ED.P);
+  let k = modo === "pct" ? 1 + valor / 100 : (antesAmb ? valor / antesAmb : 1);
+  if (!(k > 0)) fallo("El ajuste dejaría los precios a cero o en negativo.");
+  let res = conPrecios(hojas, k, () => ({ amb: importeAmbito(ambito), pemD: pem(ED.P) }));
+  if (modo === "objetivo") {
+    for (let it = 0; it < 4 && res.amb && Math.abs(res.amb - valor) > 0.005; it++) {
+      k *= valor / res.amb;
+      res = conPrecios(hojas, k, () => ({ amb: importeAmbito(ambito), pemD: pem(ED.P) }));
+    }
+  }
+  const fuera = r2((res.pemD - res.amb) - (antesPEM - antesAmb));
+  return { k, hojas, antesAmb: r2(antesAmb), despuesAmb: r2(res.amb), antesPEM: r2(antesPEM), despuesPEM: r2(res.pemD), fuera };
+}
+function aplicarAjuste(opciones) {
+  const s = simularAjuste(opciones);
+  transaccion(`Ajustar precios ×${s.k.toFixed(4)}`, { c: s.hojas }, () => {
+    for (const cod of s.hojas) { const c = ED.P.conceptos.get(cod); c.precio = precioAjustado(c, c.precio, s.k); }
+  });
+  return s;
+}
+
+/* ------------------------------- escritura ------------------------------- */
+function camposDe(raw) { return raw.replace(/[\r\n\x1a]+$/, "").slice(3).split("|"); }
+function precioParaC(c) {
+  const P = ED.P;
+  if (esRaiz(c)) return r2(pem(P));
+  if (esCapitulo(c)) return r2(importeCap(P, c.codigo));
+  if (c.hijos.length && !esPorcentaje(c)) return precio(P, c.codigo);
+  return c.precio;
+}
+function generarC(c, raw) {
+  const p = precioParaC(c);
+  if (!raw) return `~C|${c.raw}|${limpiarCampo(c.unidad)}|${limpiarCampo(c.resumen)}|${numBC3(p ?? 0)}|${c.fecha || ""}|${c.tipo || "0"}|`;
+  const f = camposDe(raw);
+  while (f.length < 7) f.push("");
+  const cods = f[0].split("\\"); cods[0] = c.raw; f[0] = cods.join("\\");
+  f[1] = limpiarCampo(c.unidad);
+  f[2] = limpiarCampo(c.resumen);
+  const ps = f[3].split("\\");
+  // Capítulos y partidas con descompuesto que no traían precio siguen sin traerlo
+  if (!(ps[0].trim() === "" && (esCapitulo(c) || (c.hijos.length && !esPorcentaje(c))))) ps[0] = numBC3(p ?? 0);
+  f[3] = ps.join("\\");
+  f[5] = c.tipo ?? f[5];
+  return "~C|" + f.join("|");
+}
+function generarD(c) {
+  return `~D|${c.raw}|` + c.hijos.map(h => `${codRaw(h.codigo)}\\${numBC3(h.factor)}\\${numBC3(h.rendimiento)}\\`).join("") + "|";
+}
+function generarM(m, raw) {
+  const cab = m.padre ? `${codRaw(m.padre)}\\${codRaw(m.hijo)}` : codRaw(m.hijo);
+  const ls = m.lineas.map(l => `${l.tipo || ""}\\${limpiarCampo(l.comentario)}\\${numBC3(l.n)}\\${numBC3(l.l)}\\${numBC3(l.a)}\\${numBC3(l.h)}\\`).join("");
+  if (!raw) return `~M|${cab}||${numBC3(m.total)}|${ls}|`;
+  const f = camposDe(raw);
+  while (f.length < 5) f.push("");
+  f[0] = cab; f[2] = numBC3(m.total); f[3] = ls;
+  return "~M|" + f.join("|");
+}
+const generarT = c => `~T|${c.raw}|${limpiarTexto(c.texto).replace(/\n/g, "\r\n")}|`;
+function generarK(raw) {
+  const k = ED.k;
+  const bloque = [k.ci, k.gg, k.bi, k.baja, k.iva].map(numBC3).join("\\");
+  if (!raw) return `~K|\\2\\2\\3\\2\\2\\2\\2\\EUR\\|${bloque}|`;
+  const f = camposDe(raw);
+  while (f.length < 3) f.push("");
+  f[1] = bloque + (f[1].endsWith("\\") ? "\\" : "");
+  return "~K|" + f.join("|");
+}
+// Conceptos editados y todos los que están por encima (su precio o importe puede haber cambiado)
+function afectadosPorEdicion() {
+  const P = ED.P, padres = new Map();
+  for (const c of P.conceptos.values()) for (const h of c.hijos) {
+    if (!padres.has(h.codigo)) padres.set(h.codigo, []);
+    padres.get(h.codigo).push(c.codigo);
+  }
+  const out = new Set(), cola = [...ED.sucios.C, ...ED.sucios.D];
+  for (const k of ED.sucios.M) cola.push(k.split("|")[0]);
+  while (cola.length) {
+    const x = cola.pop();
+    if (out.has(x)) continue;
+    out.add(x);
+    for (const p of padres.get(x) || []) cola.push(p);
+  }
+  return out;
+}
+function precioDeclaradoRaw(raw) { const f = camposDe(raw); return num((f[3] || "").split("\\")[0]); }
+
+function textoBC3() {
+  const P = ED.P, S = ED.sucios;
+  const fin = raw => { const m = raw.match(/[\r\n\x1a]*$/); return m[0] || ""; };
+  const out = [ED.prefijo];
+  const emitidos = { C: new Set(), D: new Set(), M: new Set(), T: new Set() };
+  let kEmitido = false;
+  const tocados = afectadosPorEdicion();
+  for (const r of ED.regs) {
+    const t = r.tipo, eol = fin(r.raw) || "\r\n";
+    if (t === "C") {
+      const c = P.conceptos.get(r.clave);
+      if (!c || emitidos.C.has(r.clave)) continue;
+      emitidos.C.add(r.clave);
+      let regenerar = S.C.has(r.clave);
+      if (!regenerar && tocados.has(r.clave) && (esCapitulo(c) || (c.hijos.length && !esPorcentaje(c)))) {
+        const decl = precioDeclaradoRaw(r.raw), calc = precioParaC(c);
+        regenerar = decl !== null && calc !== null && Math.abs(decl - calc) > 0.005;
+      }
+      out.push(regenerar ? generarC(c, r.raw) + eol : r.raw);
+    } else if (t === "D") {
+      const c = P.conceptos.get(r.clave);
+      if (!c || emitidos.D.has(r.clave)) continue;
+      if (!S.D.has(r.clave)) { emitidos.D.add(r.clave); out.push(r.raw); continue; }
+      if (!c.hijos.length) continue;
+      emitidos.D.add(r.clave);
+      out.push(generarD(c) + eol);
+    } else if (t === "T") {
+      const c = P.conceptos.get(r.clave);
+      if (!c || emitidos.T.has(r.clave)) continue;
+      if (!S.T.has(r.clave)) { emitidos.T.add(r.clave); out.push(r.raw); continue; }
+      if (!c.texto) continue;
+      emitidos.T.add(r.clave);
+      out.push(generarT(c) + eol);
+    } else if (t === "M") {
+      const m = P.mediciones.get(r.clave);
+      if (!m || emitidos.M.has(r.clave)) continue;
+      emitidos.M.add(r.clave);
+      out.push(S.M.has(r.clave) ? generarM(m, r.raw) + eol : r.raw);
+    } else if (t === "K") {
+      if (kEmitido) continue;
+      kEmitido = true;
+      out.push(ED.kSucio ? generarK(r.raw) + eol : r.raw);
+    } else {
+      out.push(r.raw);
+    }
+  }
+  // Lo nuevo va al final, antes de la marca de fin de archivo si la hay
+  let cola = "";
+  const ultimo = out.length - 1;
+  if (ultimo > 0 && /\x1a/.test(out[ultimo])) {
+    const sinFin = out[ultimo].replace(/\x1a[\s\S]*$/, "");
+    cola = out[ultimo].slice(sinFin.length);
+    out[ultimo] = sinFin;
+  }
+  if (out.length && !/\n$/.test(out[out.length - 1])) out[out.length - 1] += "\r\n";
+  const nuevos = [];
+  if (!kEmitido && ED.kSucio) {
+    const iV = ED.regs.findIndex(r => r.tipo === "V");
+    const k = generarK(null) + "\r\n";
+    if (iV >= 0) out.splice(iV + 2, 0, k); else nuevos.push(k);
+  }
+  for (const c of P.conceptos.values()) {
+    if (!c.definido && !c.hijos.length) continue;
+    if (!emitidos.C.has(c.codigo) && c.definido) nuevos.push(generarC(c, null) + "\r\n");
+    if (c.hijos.length && !emitidos.D.has(c.codigo)) nuevos.push(generarD(c) + "\r\n");
+    if (c.texto && !emitidos.T.has(c.codigo)) nuevos.push(generarT(c) + "\r\n");
+  }
+  for (const [k, m] of P.mediciones) if (!emitidos.M.has(k)) nuevos.push(generarM(m, null) + "\r\n");
+  return out.join("") + nuevos.join("") + cola;
+}
+
+/* ------------------------------ codificación ------------------------------ */
+let _inversa1252 = null;
+function codificar(texto, cod) {
+  if (cod === "utf-8") return new TextEncoder().encode(texto);
+  const out = new Uint8Array(texto.length);
+  let mapa = null;
+  if (cod === "cp850" || cod === "cp437") {
+    mapa = new Map();
+    for (let i = 0; i < 128; i++) mapa.set(CP850[i], 128 + i);
+  } else if (cod !== "iso-8859-1") {
+    if (!_inversa1252) {
+      _inversa1252 = new Map();
+      const dec = new TextDecoder("windows-1252").decode(Uint8Array.from({ length: 128 }, (_, i) => 128 + i));
+      for (let i = 0; i < 128; i++) _inversa1252.set(dec[i], 128 + i);
+    }
+    mapa = _inversa1252;
+  }
+  let n = 0;
+  for (const ch of texto) {
+    const cp = ch.codePointAt(0);
+    let b;
+    if (cp < 128) b = cp;
+    else if (mapa) b = mapa.get(ch);
+    else b = cp < 256 ? cp : undefined;
+    out[n++] = b === undefined ? 63 /* ? */ : b;
+  }
+  return out.slice(0, n);
+}
+function exportarBC3() { return codificar(textoBC3(), ED.cod); }
+</script>
+<script>
+/* ===================================================================== *
+ *  EDITOR BC3 — INTERFAZ
+ * ===================================================================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+const eur = x => fmt(x) + " €";
+const normBusca = s => (s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "");
+const TIPOS = {
+  MO: { nombre: "Mano de obra", tipo: "1" }, MQ: { nombre: "Maquinaria", tipo: "2" },
+  MT: { nombre: "Materiales", tipo: "3" }, PC: { nombre: "Medios auxiliares %", tipo: "0" }, OT: { nombre: "Otros", tipo: "0" },
+};
+function tipoRecurso(c) {
+  if (!c) return "OT";
+  if (esPorcentaje(c)) return "PC";
+  if (c.tipo === "1") return "MO";
+  if (c.tipo === "2") return "MQ";
+  if (c.tipo === "3") return "MT";
+  const k = c.codigo.toUpperCase();
+  if (/^(MO|O\d)/.test(k)) return "MO";
+  if (/^(MQ|M\d)/.test(k)) return "MQ";
+  if (/^(MT|P\d)/.test(k)) return "MT";
+  return "OT";
+}
+const pastillaTipo = t => `<span class="tipo t-${t}">${t === "PC" ? "%" : t}</span>`;
+
+const UI = {
+  esEjemplo: true, abiertos: new Set(), sel: null, busqueda: "", pestana: "p-arbol",
+  filtroTipo: null, buscaRec: "", exportadoEn: 0, ajuste: { modo: "pct", valor: "", ambito: "", previa: null },
+  revision: null, revisionEn: -1, pendiente: null,
+};
+
+/* ------------------------------ números ------------------------------ */
+function leerNumero(s) {
+  s = String(s ?? "").trim().replace(/\s|€|%/g, "");
+  if (!s) return null;
+  if (s.includes(",") && s.includes(".")) s = s.replace(/\./g, "").replace(",", ".");
+  else s = s.replace(",", ".");
+  const v = Number(s);
+  return Number.isFinite(v) ? v : NaN;
+}
+const enCampo = (x, dec = 6) => (x === null || x === undefined || !Number.isFinite(x)) ? "" :
+  x.toLocaleString("es-ES", { maximumFractionDigits: dec, useGrouping: false });
+
+/* ------------------------------ cálculo ------------------------------ */
+function lineasDescompuesto(cod) {
+  const P = ED.P, c = P.conceptos.get(cod);
+  if (!c) return [];
+  let acum = 0;
+  return c.hijos.map((h, j) => {
+    const hc = P.conceptos.get(h.codigo);
+    const p = hc ? (precio(P, hc.codigo) || 0) : 0;
+    const q = cantidad(h);
+    const pc = !!(hc && esPorcentaje(hc));
+    const importe = pc ? acum * fraccionPorcentaje(p, q) : q * p;
+    acum += importe;
+    return { j, h, hc, tipo: tipoRecurso(hc), cantidad: q, precio: p, importe, pc, pct: pc ? porcentajeDe(h, hc) : null };
+  });
+}
+let _recursos = null, _recursosEn = -1;
+function recursos() {
+  if (_recursosEn === ED.cambios && _recursos) return _recursos;
+  const P = ED.P, acc = new Map();
+  const sumar = (hc, q, imp, partida) => {
+    if (!acc.has(hc.codigo)) acc.set(hc.codigo, { c: hc, tipo: tipoRecurso(hc), cantidad: 0, importe: 0, partidas: new Set() });
+    const r = acc.get(hc.codigo); r.cantidad += q; r.importe += imp; r.partidas.add(partida);
+  };
+  const bajar = (cod, factor, partida, pila) => {
+    if (pila.has(cod)) return;
+    const pila2 = new Set(pila); pila2.add(cod);
+    for (const d of lineasDescompuesto(cod)) {
+      if (!d.hc) continue;
+      if (d.hc.hijos.length && !d.pc) { bajar(d.hc.codigo, factor * d.cantidad, partida, pila2); continue; }
+      sumar(d.hc, d.pc ? 0 : factor * d.cantidad, factor * d.importe, partida);
+    }
+  };
+  for (const l of lineas(P)) {
+    const c = P.conceptos.get(l.codigo);
+    if (c.hijos.length) bajar(l.codigo, l.medicion, l.codigo, new Set());
+  }
+  _recursos = [...acc.values()].sort((a, b) => b.importe - a.importe);
+  _recursosEn = ED.cambios;
+  return _recursos;
+}
+function capituloDe(cod) {
+  const l = lineas(ED.P).find(x => x.codigo === cod);
+  return l ? l.capitulo : null;
+}
+function ancestrosCap(cod) {
+  const P = ED.P, R = raiz(P);
+  let hallado = [];
+  const dfs = (cap, ruta) => {
+    for (const h of cap.hijos) {
+      const c = P.conceptos.get(h.codigo);
+      if (!c || !esCapitulo(c) || ruta.includes(c.codigo)) continue;
+      if (c.codigo === cod) { hallado = ruta; return true; }
+      if (dfs(c, [...ruta, c.codigo])) return true;
+    }
+    return false;
+  };
+  if (R) dfs(R, [R.codigo]);
+  return hallado;
+}
+const esContenedor = c => !!c && (esCapitulo(c) || esRaiz(c));
+
+/* ------------------------------ carga ------------------------------ */
+function cargar(texto, nombre, cod, esEjemplo) {
+  abrirEditor(texto, nombre, cod);
+  UI.esEjemplo = esEjemplo;
+  UI.exportadoEn = 0;
+  UI.abiertos = new Set(capitulos(ED.P).filter(c => c.nivel === 1).map(c => c.c.codigo));
+  UI.busqueda = ""; $("buscar").value = "";
+  UI.filtroTipo = null; UI.buscaRec = ""; $("buscar-rec").value = "";
+  UI.ajuste = { modo: "pct", valor: "", ambito: "", previa: null };
+  UI.revision = null; UI.revisionEn = -1;
+  const R = raiz(ED.P);
+  UI.sel = R ? { tipo: "cap", codigo: R.codigo } : null;
+  _recursos = null;
+  pintarTodo();
+}
+const hayPendientes = () => ED.cambios !== UI.exportadoEn;
+
+/* ------------------------------ pintado ------------------------------ */
+function pintarTodo() {
+  validarSeleccion();
+  pintarCabecera(); pintarArbol(); pintarFicha(); pintarPestana();
+  programarRevision();
+}
+function validarSeleccion() {
+  const P = ED.P, s = UI.sel, R = raiz(P);
+  if (!s || !P.conceptos.has(s.codigo) || (s.capitulo && !(P.conceptos.get(s.capitulo) || { hijos: [] }).hijos.some(h => h.codigo === s.codigo))) {
+    if (s && s.capitulo && P.conceptos.has(s.codigo)) { const c = capituloDe(s.codigo); UI.sel = c ? { tipo: "par", codigo: s.codigo, capitulo: c } : { tipo: "con", codigo: s.codigo }; }
+    else if (s && s.capitulo && P.conceptos.has(s.capitulo)) UI.sel = { tipo: "cap", codigo: s.capitulo };
+    else UI.sel = R ? { tipo: "cap", codigo: R.codigo } : null;
+  }
+}
+function pintarCabecera() {
+  const P = ED.P, R = raiz(P), L = resumenLicitacion();
+  $("obra").innerHTML = esc(R ? (R.resumen || R.codigo) : "Sin concepto raíz") + (UI.esEjemplo ? '<span class="etiqueta-ejemplo">Ejemplo</span>' : "");
+  const pend = hayPendientes();
+  $("archivo").innerHTML = UI.esEjemplo
+    ? "Presupuesto de prueba: edítalo libremente o abre tu BC3."
+    : `${esc(ED.nombre)} · ${esc(ED.cod)} · <span class="estado-cambios${pend ? " pendiente" : ""}">${pend ? "Cambios sin exportar" : "Sin cambios pendientes"}</span>`;
+  $("d-pem").textContent = eur(L.PEM);
+  $("d-pbl").textContent = eur(L.pbl);
+  $("d-oferta-caja").hidden = !ED.k.baja;
+  $("d-baja").textContent = fmt(ED.k.baja || 0, 2);
+  $("d-oferta").textContent = eur(L.oferta);
+  const ud = ED.deshacer[ED.deshacer.length - 1], ur = ED.rehacer[ED.rehacer.length - 1];
+  $("btn-deshacer").disabled = !ud; $("btn-deshacer").title = ud ? `Deshacer: ${ud.desc} (Ctrl+Z)` : "Nada que deshacer";
+  $("btn-rehacer").disabled = !ur; $("btn-rehacer").title = ur ? `Rehacer: ${ur.desc} (Ctrl+Y)` : "Nada que rehacer";
+  const fij = ED.fijadas.filter(f => { const c = P.conceptos.get(f.codigo); return c && c.precio !== null && c.hijos.length; });
+  const av = $("aviso-fijadas");
+  av.hidden = !fij.length;
+  if (fij.length) av.innerHTML = `<span><b>${fij.length} partida${fij.length === 1 ? "" : "s"}</b> tiene${fij.length === 1 ? "" : "n"} en el BC3 un precio distinto de lo que suma su descompuesto. Se respeta el precio del BC3 hasta que decidas recalcular.</span><span class="acciones"><button type="button" class="mini" data-accion="ir-revision">Ver en Revisión</button></span>`;
+}
+
+function resaltar(txt, q) {
+  if (!q) return esc(txt);
+  const i = normBusca(txt).indexOf(q);
+  if (i < 0) return esc(txt);
+  return esc(txt.slice(0, i)) + "<mark>" + esc(txt.slice(i, i + q.length)) + "</mark>" + esc(txt.slice(i + q.length));
+}
+function pintarArbol() {
+  const P = ED.P, R = raiz(P);
+  const q = normBusca(UI.busqueda.trim());
+  if (!R) { $("arbol").innerHTML = `<p class="vacio" style="padding:12px">No se encuentra el concepto raíz (##).</p>`; return; }
+  const coincide = c => !q || normBusca(c.codigo + " " + c.resumen).includes(q);
+  const tiene = (cap, pila = new Set()) => {
+    if (pila.has(cap.codigo)) return false;
+    const p2 = new Set(pila); p2.add(cap.codigo);
+    return cap.hijos.some(h => { const c = P.conceptos.get(h.codigo); return c && (coincide(c) || (esCapitulo(c) && tiene(c, p2))); });
+  };
+  const html = [];
+  const sel = UI.sel || {};
+  const visitar = (cap, nivel, anc) => {
+    cap.hijos.forEach((h, i) => {
+      const c = P.conceptos.get(h.codigo);
+      if (!c) return;
+      const pad = `padding-left:${12 + nivel * 16}px`;
+      if (esCapitulo(c)) {
+        if (anc.includes(c.codigo)) return;
+        if (q && !coincide(c) && !tiene(c)) return;
+        const abierto = q ? true : UI.abiertos.has(c.codigo);
+        const actual = sel.tipo === "cap" && sel.codigo === c.codigo;
+        html.push(`<button type="button" class="nodo cap" role="treeitem" aria-expanded="${abierto}" aria-current="${actual}" data-accion="sel-cap" data-cod="${esc(c.codigo)}" style="${pad}">
+          <span class="tog">${c.hijos.length ? (abierto ? "▾" : "▸") : ""}</span><span class="cod">${resaltar(c.codigo, q)}</span>
+          <span class="txt">${resaltar(c.resumen, q)}</span><span class="imp">${fmt(importeCap(P, c.codigo), 0)}</span></button>`);
+        if (abierto) visitar(c, nivel + 1, [...anc, c.codigo]);
+      } else {
+        if (q && !coincide(c) && !coincide(cap)) return;
+        const actual = sel.tipo === "par" && sel.codigo === c.codigo && sel.capitulo === cap.codigo;
+        html.push(`<button type="button" class="nodo" role="treeitem" aria-current="${actual}" data-accion="sel-par" data-cod="${esc(c.codigo)}" data-padre="${esc(cap.codigo)}" style="${pad}">
+          <span class="tog"></span><span class="cod">${resaltar(c.codigo, q)}</span>
+          <span class="txt">${resaltar(c.resumen || "(sin resumen)", q)}</span><span class="imp">${fmt(r2(cantidad(h) * (precio(P, c.codigo) || 0)), 0)}</span></button>`);
+      }
+    });
+  };
+  const actualR = sel.tipo === "cap" && sel.codigo === R.codigo;
+  html.push(`<button type="button" class="nodo cap" role="treeitem" aria-current="${actualR}" data-accion="sel-cap" data-cod="${esc(R.codigo)}" style="padding-left:12px">
+    <span class="tog"></span><span class="cod">${esc(R.codigo)}</span><span class="txt">${esc(R.resumen || "Presupuesto")}</span><span class="imp">${fmt(pem(P), 0)}</span></button>`);
+  visitar(R, 1, [R.codigo]);
+  $("arbol").innerHTML = html.join("");
+}
+
+/* ------------------------------ fichas ------------------------------ */
+function migas(anc) {
+  const P = ED.P;
+  return `<nav class="migas">${anc.map((a, i) => {
+    const c = P.conceptos.get(a);
+    return `${i ? "<span>›</span>" : ""}<button type="button" data-accion="sel-cap" data-cod="${esc(a)}">${esc(i === 0 ? (c ? c.resumen || a : a) : a)}</button>`;
+  }).join("")}</nav>`;
+}
+const inp = (fid, attrs, valor, clase = "") => `<input class="ed ${clase}" data-fid="${esc(fid)}" ${attrs} value="${esc(valor)}">`;
+const atr = o => Object.entries(o).map(([k, v]) => `data-${k}="${esc(v)}"`).join(" ");
+
+function opcionesMover(padre, cod) {
+  const P = ED.P, R = raiz(P), prohibidos = new Set(subarbol(cod));
+  const caps = [{ c: R, ruta: R.resumen || R.codigo, nivel: 0 }, ...capitulos(P)];
+  return caps.filter(x => x.c.codigo !== padre && !prohibidos.has(x.c.codigo))
+    .map(x => `<option value="${esc(x.c.codigo)}">${"· ".repeat(x.nivel)}${esc(x.c.codigo)} ${esc((x.c.resumen || "").slice(0, 50))}</option>`).join("");
+}
+function herramientasPosicion(padre, i, cod, esCap) {
+  if (padre === null) return "";
+  const cp = ED.P.conceptos.get(padre);
+  return `<div class="herramientas-ficha">
+    <button type="button" class="mini" data-accion="mover" ${atr({ padre, i, delta: -1 })} ${i === 0 ? "disabled" : ""}>↑ Subir</button>
+    <button type="button" class="mini" data-accion="mover" ${atr({ padre, i, delta: 1 })} ${i === cp.hijos.length - 1 ? "disabled" : ""}>↓ Bajar</button>
+    <select data-op="mover-a" ${atr({ padre, i })} aria-label="Mover a otro capítulo"><option value="">Mover a…</option>${opcionesMover(padre, cod)}</select>
+    <button type="button" class="mini" data-accion="eliminar" ${atr({ padre, i })}>Eliminar ${esCap ? "capítulo" : "partida"}</button>
+  </div>`;
+}
+
+function fichaCapitulo(cod) {
+  const P = ED.P, c = P.conceptos.get(cod), R = raiz(P), esR = R && R.codigo === cod;
+  const imp = esR ? pem(P) : importeCap(P, cod), total = pem(P);
+  const anc = esR ? [] : ancestrosCap(cod);
+  const padre = anc.length ? anc[anc.length - 1] : null;
+  const i = padre ? P.conceptos.get(padre).hijos.findIndex(h => h.codigo === cod) : 0;
+  const filas = c.hijos.map((h, j) => {
+    const hc = P.conceptos.get(h.codigo);
+    if (!hc) return "";
+    const acc = `<td class="acc">
+      <button type="button" class="ico" title="Subir" data-accion="mover" ${atr({ padre: cod, i: j, delta: -1 })} ${j === 0 ? "disabled" : ""}>↑</button>
+      <button type="button" class="ico" title="Bajar" data-accion="mover" ${atr({ padre: cod, i: j, delta: 1 })} ${j === c.hijos.length - 1 ? "disabled" : ""}>↓</button>
+      <button type="button" class="ico" title="Eliminar" data-accion="eliminar" ${atr({ padre: cod, i: j })}>✕</button></td>`;
+    if (esCapitulo(hc)) {
+      const ic = importeCap(P, hc.codigo);
+      return `<tr class="capitulo"><td class="cod"><button type="button" class="enlace" data-accion="sel-cap" data-cod="${esc(hc.codigo)}">${esc(hc.codigo)}</button></td><td></td>
+        <td>${inp(`cap-res-${hc.codigo}`, atr({ op: "campo", cod: hc.codigo, campo: "resumen" }), hc.resumen)}</td><td></td><td></td>
+        <td class="d">${fmt(ic)}</td><td class="d">${fmt(imp ? ic / imp * 100 : 0, 1)}</td>${acc}</tr>`;
+    }
+    const m = P.mediciones.get(claveM(cod, hc.codigo));
+    const conLineas = !!(m && m.lineas.length);
+    const p = precio(P, hc.codigo) || 0, q = cantidad(h), it = r2(q * p);
+    const celdaQ = conLineas ? `<td class="d" title="Sale de ${m.lineas.length} líneas de medición">${fmt(q, 2)}</td>`
+      : `<td class="w-n">${inp(`cap-q-${cod}-${j}`, atr({ op: "cantidad", padre: cod, i: j }), enCampo(q), "n")}</td>`;
+    const celdaP = hc.hijos.length && hc.precio === null ? `<td class="d" title="Sale del descompuesto">${fmt(p)}</td>`
+      : `<td class="w-n">${inp(`cap-p-${hc.codigo}`, atr({ op: "campo", cod: hc.codigo, campo: "precio" }), enCampo(p), "n")}</td>`;
+    return `<tr><td class="cod"><button type="button" class="enlace" data-accion="sel-par" data-cod="${esc(hc.codigo)}" data-padre="${esc(cod)}">${esc(hc.codigo)}</button></td>
+      <td class="w-ud">${inp(`cap-ud-${hc.codigo}`, atr({ op: "campo", cod: hc.codigo, campo: "unidad" }) + ' list="dl-unidades"', hc.unidad)}</td>
+      <td>${inp(`cap-res-${hc.codigo}`, atr({ op: "campo", cod: hc.codigo, campo: "resumen" }), hc.resumen)}</td>
+      ${celdaQ}${celdaP}<td class="d">${fmt(it)}</td><td class="d">${fmt(imp ? it / imp * 100 : 0, 1)}</td>${acc}</tr>`;
+  }).join("");
+  return `${anc.length ? migas(anc) : ""}
+    <div class="ficha-cab cap">
+      <label class="campo"><span>Código</span>${inp(`cod-${cod}`, atr({ op: "codigo", cod }), cod, "codigo")}</label>
+      <label class="campo ancho"><span>${esR ? "Obra" : "Capítulo"}</span>${inp(`res-${cod}`, atr({ op: "campo", cod, campo: "resumen" }), c.resumen, "titulo")}</label>
+    </div>
+    ${esR ? "" : herramientasPosicion(padre, i, cod, true)}
+    <div class="cifras">
+      <div class="dato fuerte"><span class="rot">${esR ? "PEM" : "Importe"}</span><span class="val num">${eur(imp)}</span></div>
+      ${esR ? "" : `<div class="dato"><span class="rot">% del PEM</span><span class="val num">${fmt(total ? imp / total * 100 : 0, 1)} %</span></div>`}
+      <div class="dato"><span class="rot">Contenido</span><span class="val num">${c.hijos.length}</span></div>
+    </div>
+    <div class="seccion">
+      <div class="seccion-cab"><h3>${esR ? "Capítulos" : "Contenido del capítulo"}</h3>
+        <div class="herramientas-ficha">
+          <button type="button" class="mini" data-accion="anadir" ${atr({ padre: cod, capitulo: 0 })}>+ Partida</button>
+          <button type="button" class="mini" data-accion="anadir" ${atr({ padre: cod, capitulo: 1 })}>+ Capítulo</button>
+        </div></div>
+      ${c.hijos.length ? `<div class="tabla-caja"><table class="t-cap">
+        <thead><tr><th class="w-cod">Código</th><th>Ud</th><th>Resumen</th><th class="d">Medición</th><th class="d">Precio</th><th class="d">Importe</th><th class="d">%</th><th></th></tr></thead>
+        <tbody>${filas}<tr class="sub"><td></td><td></td><td>Total ${esc(cod)}</td><td></td><td></td><td class="d">${fmt(imp)}</td><td></td><td></td></tr></tbody></table></div>`
+        : `<p class="vacio">Capítulo vacío. Añade una partida o un subcapítulo.</p>`}
+    </div>
+    <label class="campo"><span>Texto del capítulo</span><textarea class="ed" data-fid="txt-${esc(cod)}" ${atr({ op: "campo", cod, campo: "texto" })} rows="2">${esc(c.texto)}</textarea></label>`;
+}
+
+function seccionDescompuesto(cod) {
+  const P = ED.P, c = P.conceptos.get(cod);
+  const ds = lineasDescompuesto(cod);
+  const filas = ds.map(d => {
+    const hc = d.hc;
+    const rend = d.pc
+      ? `<td class="w-n">${inp(`dpct-${cod}-${d.j}`, atr({ op: "pct", cod, j: d.j }), enCampo(d.pct, 4), "n")}</td><td class="d">%</td>`
+      : `<td class="w-n">${inp(`dr-${cod}-${d.j}`, atr({ op: "rend", cod, j: d.j }), enCampo(d.cantidad), "n")}</td><td>${esc(hc ? hc.unidad : "")}</td>`;
+    const pr = !hc ? `<td class="d">—</td>` : d.pc ? `<td class="d vacio">s/ ${fmt(d.importe / (d.pct / 100 || 1))}</td>`
+      : hc.hijos.length && hc.precio === null ? `<td class="d" title="Auxiliar: su precio sale de su propio descompuesto">${fmt(d.precio)}</td>`
+      : `<td class="w-n">${inp(`dp-${hc.codigo}-${cod}`, atr({ op: "campo", cod: hc.codigo, campo: "precio" }), enCampo(d.precio), "n")}</td>`;
+    return `<tr><td>${pastillaTipo(d.tipo)}</td>
+      <td class="cod">${hc ? `<button type="button" class="enlace" data-accion="sel-con" data-cod="${esc(hc.codigo)}">${esc(d.h.codigo)}</button>` : esc(d.h.codigo)}</td>
+      <td>${hc ? inp(`dres-${hc.codigo}-${cod}`, atr({ op: "campo", cod: hc.codigo, campo: "resumen" }), hc.resumen) : '<span class="vacio">No definido en el BC3</span>'}</td>
+      ${rend}${pr}<td class="d">${fmt(d.importe)}</td>
+      <td class="acc"><button type="button" class="ico" title="Quitar del descompuesto" data-accion="del-rec" ${atr({ cod, j: d.j })}>✕</button></td></tr>`;
+  }).join("");
+  const suma = ds.reduce((a, d) => a + d.importe, 0);
+  const nueva = `<tr class="nueva">
+      <td><select class="ed" id="nr-tipo" data-fid="nr-tipo" aria-label="Tipo del recurso nuevo"><option value="1">MO</option><option value="2">MQ</option><option value="3" selected>MT</option><option value="0">Otro</option><option value="%">%</option></select></td>
+      <td>${inp("nr-cod", 'id="nr-cod" list="dl-recursos" placeholder="Código" aria-label="Código del recurso" autocomplete="off"', "", "")}</td>
+      <td>${inp("nr-res", 'id="nr-res" placeholder="Resumen (si es nuevo)" aria-label="Resumen del recurso"', "")}</td>
+      <td class="w-n">${inp("nr-rend", 'id="nr-rend" placeholder="Rend." aria-label="Rendimiento" inputmode="decimal"', "1", "n")}</td>
+      <td class="w-ud">${inp("nr-ud", 'id="nr-ud" list="dl-unidades" placeholder="Ud" aria-label="Unidad"', "")}</td>
+      <td class="w-n">${inp("nr-precio", 'id="nr-precio" placeholder="Precio" aria-label="Precio" inputmode="decimal"', "", "n")}</td>
+      <td colspan="2" class="acc"><button type="button" class="mini primario" data-accion="add-rec" data-cod="${esc(cod)}">Añadir</button></td></tr>`;
+  return `<div class="seccion">
+    <div class="seccion-cab"><h3>Descompuesto</h3>
+      ${c.hijos.length ? `<button type="button" class="mini" data-accion="cerrado" data-cod="${esc(cod)}" title="Quita el descompuesto y deja el precio actual como precio cerrado">Convertir en precio cerrado</button>` : ""}</div>
+    <div class="tabla-caja"><table class="t-desc">
+      <thead><tr><th>Tipo</th><th class="w-cod">Código</th><th>Resumen</th><th class="d">Rend.</th><th>Ud</th><th class="d">Precio</th><th class="d">Importe</th><th></th></tr></thead>
+      <tbody>${filas || `<tr><td colspan="8" class="vacio">Sin descompuesto: la partida tiene precio cerrado. Añade recursos para descomponerla.</td></tr>`}
+      ${filas ? `<tr class="sub"><td></td><td></td><td>Suma del descompuesto</td><td></td><td></td><td></td><td class="d">${fmt(suma)}</td><td></td></tr>` : ""}
+      ${nueva}</tbody></table></div>
+    <p class="nota-pie">Cambiar el precio o el resumen de un recurso lo cambia en todas las partidas que lo usan. Para añadir uno que ya existe, escribe su código.</p>
+  </div>`;
+}
+
+function seccionMedicion(padre, i, cod) {
+  const P = ED.P, h = P.conceptos.get(padre).hijos[i], c = P.conceptos.get(cod);
+  const m = P.mediciones.get(claveM(padre, cod));
+  if (!m || !m.lineas.length) {
+    return `<div class="seccion"><div class="seccion-cab"><h3>Medición</h3>
+      <button type="button" class="mini" data-accion="add-linea" ${atr({ padre, i })}>+ Desglosar en líneas</button></div>
+      <p class="vacio">Medición directa de ${fmt(cantidad(h), 3)} ${esc(c.unidad)}. Puedes cambiarla arriba o desglosarla en líneas (uds × longitud × anchura × altura).</p></div>`;
+  }
+  const filas = m.lineas.map((l, j) => {
+    if (["1", "2"].includes(l.tipo)) return `<tr class="subtotal"><td colspan="6">${esc(l.comentario || "Subtotal")}</td><td></td><td></td></tr>`;
+    const v = valorLinea(l, !!m.lax);
+    const celda = campo => `<td class="w-n">${inp(`ml-${padre}-${cod}-${j}-${campo}`, atr({ op: "linea", padre, i, j, campo }) + ' inputmode="decimal"', enCampo(l[campo]), "n")}</td>`;
+    return `<tr><td>${inp(`ml-${padre}-${cod}-${j}-comentario`, atr({ op: "linea", padre, i, j, campo: "comentario" }), l.comentario)}</td>
+      ${celda("n")}${celda("l")}${celda("a")}${celda("h")}
+      <td class="d">${l.tipo === "3" ? '<span class="vacio" title="Expresión: no se evalúa">expr.</span>' : fmt(v, 3)}</td>
+      <td class="acc"><button type="button" class="ico" title="Borrar línea" data-accion="del-linea" ${atr({ padre, i, j })}>✕</button></td></tr>`;
+  }).join("");
+  return `<div class="seccion"><div class="seccion-cab"><h3>Medición</h3>
+    <button type="button" class="mini" data-accion="add-linea" ${atr({ padre, i })}>+ Línea</button></div>
+    <div class="tabla-caja"><table class="t-med">
+      <thead><tr><th>Comentario</th><th class="d">Uds</th><th class="d">Longitud</th><th class="d">Anchura</th><th class="d">Altura</th><th class="d">Parcial</th><th></th></tr></thead>
+      <tbody>${filas}<tr class="sub"><td>Total</td><td></td><td></td><td></td><td></td><td class="d">${fmt(cantidad(h), 3)} ${esc(c.unidad)}</td><td></td></tr></tbody></table></div>
+    <p class="nota-pie">Las casillas vacías no cuentan. Intro pasa a la línea siguiente; en la última, añade una nueva.${m.lax ? " En este archivo los 0 se leen como casillas vacías." : ""}</p></div>`;
+}
+
+function fichaConcepto(cod, padre) {
+  const P = ED.P, c = P.conceptos.get(cod);
+  if (!c) return `<p class="vacio">El concepto ${esc(cod)} ya no existe.</p>`;
+  const cp = padre ? P.conceptos.get(padre) : null;
+  const i = cp ? cp.hijos.findIndex(h => h.codigo === cod) : -1;
+  const h = i >= 0 ? cp.hijos[i] : null;
+  const enPresupuesto = lineas(P).filter(l => l.codigo === cod);
+  const usadoEn = [...P.conceptos.values()].filter(x => !esContenedor(x) && x.hijos.some(y => y.codigo === cod));
+  const p = precio(P, cod);
+  const fijada = esFijada(c);
+  const calc = c.hijos.length ? precioDesc(P, cod) : null;
+  const anc = h ? ancestrosCap(padre).concat(padre) : [];
+  const esRecurso = !h && !enPresupuesto.length;
+  const m = h ? P.mediciones.get(claveM(padre, cod)) : null;
+  const conLineas = !!(m && m.lineas.length);
+
+  let precioCelda;
+  if (c.hijos.length && !fijada && !esPorcentaje(c)) {
+    precioCelda = `<span class="val num">${eur(p)}</span><span class="nota">Sale del descompuesto</span>`;
+  } else {
+    precioCelda = inp(`precio-${cod}`, atr({ op: "campo", cod, campo: "precio" }) + ' inputmode="decimal"', enCampo(p), "n");
+    if (fijada) precioCelda += `<span class="nota"><span class="fijado">Precio fijado.</span> El descompuesto suma ${eur(r2(calc))}.<br><button type="button" data-accion="usar-desc" data-cod="${esc(cod)}">Usar el del descompuesto</button></span>`;
+  }
+  const tipoSel = esRecurso && !c.hijos.length ? `<label class="campo"><span>Tipo</span><select class="ed" data-fid="tipo-${esc(cod)}" ${atr({ op: "campo", cod, campo: "tipo" })}>
+      ${[["1", "Mano de obra"], ["2", "Maquinaria"], ["3", "Material"], ["0", "Otros"]].map(([v, t]) => `<option value="${v}" ${(c.tipo || "0") === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>` : "";
+
+  let s = anc.length ? migas(anc) : "";
+  s += `<div class="ficha-cab">
+      <label class="campo"><span>Código</span>${inp(`cod-${cod}`, atr({ op: "codigo", cod }), cod, "codigo")}</label>
+      <label class="campo"><span>Unidad</span>${inp(`ud-${cod}`, atr({ op: "campo", cod, campo: "unidad" }) + ' list="dl-unidades"', c.unidad)}</label>
+      <label class="campo ancho"><span>${esRecurso ? "Recurso" : "Partida"}</span>${inp(`res-${cod}`, atr({ op: "campo", cod, campo: "resumen" }), c.resumen, "titulo")}</label>
+      ${tipoSel}
+    </div>`;
+  if (h) s += herramientasPosicion(padre, i, cod, false);
+  s += `<div class="cifras">
+    ${h ? `<div class="dato"><span class="rot">Medición${c.unidad ? " (" + esc(c.unidad) + ")" : ""}</span>${conLineas ? `<span class="val num">${fmt(cantidad(h), 3)}</span><span class="nota">Suma de ${m.lineas.length} líneas</span>` : inp(`q-${padre}-${cod}`, atr({ op: "cantidad", padre, i }) + ' inputmode="decimal"', enCampo(cantidad(h)), "n")}</div>` : ""}
+    <div class="dato"><span class="rot">Precio (€)</span>${precioCelda}</div>
+    ${h ? `<div class="dato fuerte"><span class="rot">Importe</span><span class="val num">${eur(r2(cantidad(h) * (p || 0)))}</span></div>` : ""}
+  </div>`;
+  if (enPresupuesto.length > 1 && h) s += `<p class="nota-pie">Esta partida está en ${enPresupuesto.length} sitios del presupuesto (${enPresupuesto.map(l => esc(l.capitulo)).join(", ")}). El precio, los textos y el descompuesto son comunes; la medición es de cada capítulo.</p>`;
+  s += `<label class="campo"><span>Texto descriptivo</span><textarea class="ed" data-fid="txt-${esc(cod)}" ${atr({ op: "campo", cod, campo: "texto" })} rows="4">${esc(c.texto)}</textarea></label>`;
+  if (h) s += seccionMedicion(padre, i, cod);
+  if (!esPorcentaje(c) && (h || c.hijos.length || !esRecurso)) s += seccionDescompuesto(cod);
+  if (!h && enPresupuesto.length) {
+    s += `<div class="seccion"><h3>Aparece en el presupuesto</h3><div class="tabla-caja"><table><thead><tr><th>Capítulo</th><th class="d">Medición</th><th class="d">Importe</th></tr></thead><tbody>
+      ${enPresupuesto.map(l => `<tr><td><button type="button" class="enlace" data-accion="sel-par" data-cod="${esc(cod)}" data-padre="${esc(l.capitulo)}">${esc(l.capitulo)}</button> ${esc(l.ruta.split(" > ").pop().replace(/^\S+\s/, ""))}</td><td class="d">${fmt(l.medicion, 3)}</td><td class="d">${fmt(l.importe)}</td></tr>`).join("")}</tbody></table></div></div>`;
+  }
+  if (usadoEn.length) {
+    const rec = recursos().find(r => r.c.codigo === cod);
+    s += `<div class="seccion"><h3>Se usa en ${usadoEn.length} descompuesto${usadoEn.length > 1 ? "s" : ""}${rec && !esPorcentaje(c) ? ` · ${fmt(rec.cantidad, 2)} ${esc(c.unidad)} en toda la obra` : ""}</h3>
+      <div class="tabla-caja"><table><thead><tr><th class="w-cod">Código</th><th>Resumen</th><th class="d">Rend.</th></tr></thead><tbody>
+      ${usadoEn.slice(0, 200).map(u => {
+        const hh = u.hijos.find(x => x.codigo === cod), cap = capituloDe(u.codigo);
+        return `<tr><td class="cod"><button type="button" class="enlace" ${cap ? `data-accion="sel-par" data-padre="${esc(cap)}"` : 'data-accion="sel-con"'} data-cod="${esc(u.codigo)}">${esc(u.codigo)}</button></td><td>${esc(u.resumen)}</td><td class="d">${fmt(cantidad(hh), 3)}</td></tr>`;
+      }).join("")}</tbody></table></div></div>`;
+  }
+  return s;
+}
+
+function pintarFicha() {
+  const f = $("ficha"), s = UI.sel;
+  if (!s) { f.innerHTML = `<p class="vacio">Abre un BC3 o crea un presupuesto nuevo.</p>`; return; }
+  f.innerHTML = s.tipo === "cap" ? fichaCapitulo(s.codigo) : fichaConcepto(s.codigo, s.tipo === "par" ? s.capitulo : null);
+  if (f.querySelector("#nr-cod")) rellenarDatalist();
+}
+let _dlEn = -1;
+function rellenarDatalist() {
+  if (_dlEn === ED.cambios) return;
+  _dlEn = ED.cambios;
+  const P = ED.P, usados = new Set();
+  for (const c of P.conceptos.values()) if (!esContenedor(c)) for (const h of c.hijos) usados.add(h.codigo);
+  const ops = [];
+  for (const cod of usados) {
+    const c = P.conceptos.get(cod);
+    if (c && !esContenedor(c)) ops.push(`<option value="${esc(cod)}">${esc((c.resumen || "").slice(0, 70))}</option>`);
+    if (ops.length >= 3000) break;
+  }
+  $("dl-recursos").innerHTML = ops.join("");
+}
+
+/* ------------------------------ pestañas ------------------------------ */
+function pintarPestana() {
+  if (UI.pestana === "p-rec") pintarRecursos();
+  else if (UI.pestana === "p-lic") pintarLicitacion();
+  else if (UI.pestana === "p-rev") pintarRevision();
+}
+function mostrar(id) {
+  UI.pestana = id;
+  document.querySelectorAll(".pestana").forEach(t => t.setAttribute("aria-selected", String(t.dataset.panel === id)));
+  document.querySelectorAll("[role=tabpanel]").forEach(p => p.hidden = p.id !== id);
+  pintarPestana();
+}
+
+function pintarRecursos() {
+  const recs = recursos();
+  const por = {};
+  recs.forEach(r => por[r.tipo] = (por[r.tipo] || 0) + 1);
+  $("rec-chips").innerHTML = [null, ...Object.keys(TIPOS).filter(k => por[k])].map(k =>
+    `<button type="button" class="chip" data-accion="filtro-tipo" data-tipo="${k || ""}" aria-pressed="${UI.filtroTipo === k}">${k ? TIPOS[k].nombre : "Todos"}</button>`).join("");
+  const q = normBusca(UI.buscaRec.trim());
+  const vis = recs.filter(r => (!UI.filtroTipo || r.tipo === UI.filtroTipo) && (!q || normBusca(r.c.codigo + " " + r.c.resumen).includes(q)));
+  const MAX = 500;
+  $("tabla-rec").innerHTML = `<thead><tr><th>Tipo</th><th class="w-cod">Código</th><th class="w-ud">Ud</th><th>Resumen</th><th class="d">Precio</th><th class="d">Cantidad en obra</th><th class="d">Importe</th><th class="d">Partidas</th></tr></thead><tbody>
+    ${vis.slice(0, MAX).map(r => {
+      const editable = !r.c.hijos.length && r.tipo !== "PC";
+      return `<tr><td>${pastillaTipo(r.tipo)}</td>
+      <td class="cod"><button type="button" class="enlace" data-accion="sel-con" data-cod="${esc(r.c.codigo)}">${esc(r.c.codigo)}</button></td>
+      <td>${esc(r.c.unidad)}</td>
+      <td>${inp(`rr-${r.c.codigo}`, atr({ op: "campo", cod: r.c.codigo, campo: "resumen" }), r.c.resumen)}</td>
+      ${editable ? `<td class="w-n">${inp(`rp-${r.c.codigo}`, atr({ op: "campo", cod: r.c.codigo, campo: "precio" }) + ' inputmode="decimal"', enCampo(r.c.precio), "n")}</td>` : `<td class="d">${r.tipo === "PC" ? "—" : fmt(precio(ED.P, r.c.codigo))}</td>`}
+      <td class="d">${r.tipo === "PC" ? "—" : fmt(r.cantidad, 2)}</td><td class="d">${fmt(r.importe)}</td><td class="d">${r.partidas.size}</td></tr>`;
+    }).join("") || `<tr><td colspan="8" class="vacio">Ningún recurso coincide.</td></tr>`}
+    ${vis.length > MAX ? `<tr><td colspan="8" class="vacio">Se muestran los ${MAX} de más importe de ${fmt(vis.length, 0)}. Busca o filtra para ver el resto.</td></tr>` : ""}</tbody>`;
+}
+
+function pintarLicitacion() {
+  const L = resumenLicitacion(), k = ED.k;
+  const pct = (campo, etiqueta) => `<span class="pct">${inp(`k-${campo}`, atr({ op: "k", campo }) + ` inputmode="decimal" aria-label="${etiqueta} (%)"`, enCampo(k[campo] ?? 0, 3), "n")} %</span>`;
+  $("lic-resumen").innerHTML = `<h2>Resumen económico</h2>
+    <div class="cuentas">
+      <span>Presupuesto de ejecución material (PEM)</span><span></span><span class="r">${eur(L.PEM)}</span>
+      <span>Gastos generales</span>${pct("gg", "Gastos generales")}<span class="r">${eur(L.gg)}</span>
+      <span>Beneficio industrial</span>${pct("bi", "Beneficio industrial")}<span class="r">${eur(L.bi)}</span>
+      <span class="total">Presupuesto base de licitación (sin IVA)</span><span class="total"></span><span class="r total">${eur(L.pbl)}</span>
+      <span>Baja ofertada</span>${pct("baja", "Baja")}<span class="r">−${eur(L.baja)}</span>
+      <span class="total">Importe de la oferta (sin IVA)</span><span class="total"></span><span class="r total gordo">${eur(L.oferta)}</span>
+      <span>IVA</span>${pct("iva", "IVA")}<span class="r">${eur(L.iva)}</span>
+      <span class="total">Total con IVA</span><span class="total"></span><span class="r total">${eur(L.total)}</span>
+    </div>
+    <p>GG, BI, baja e IVA se guardan en el registro ~K del BC3, que es donde los lee Presto.</p>`;
+
+  const P = ED.P, R = raiz(P), A = UI.ajuste;
+  const caps = capitulos(P).filter(c => c.nivel <= 2);
+  const pv = A.previa;
+  $("lic-ajuste").innerHTML = `<h2>Ajustar precios</h2>
+    <p>Multiplica por un mismo factor los precios de los recursos y de las partidas sin descompuesto. Los medios auxiliares (%) no cambian.</p>
+    <div class="opciones" role="radiogroup" aria-label="Tipo de ajuste">
+      <label><input type="radio" name="aj-modo" value="pct" data-op="aj-modo" ${A.modo === "pct" ? "checked" : ""}> Subir o bajar un %</label>
+      <label><input type="radio" name="aj-modo" value="objetivo" data-op="aj-modo" ${A.modo === "objetivo" ? "checked" : ""}> Llegar a un importe</label>
+    </div>
+    <div class="form-ajuste">
+      <label class="campo"><span>${A.modo === "pct" ? "Variación (%) · negativo para bajar" : "Importe objetivo (€)"}</span>${inp("aj-valor", 'data-op="aj-valor" inputmode="decimal" placeholder="' + (A.modo === "pct" ? "-5" : fmt(r2(pem(P) * 0.95))) + '"', A.valor)}</label>
+      <label class="campo"><span>Ámbito</span><select class="ed" data-op="aj-ambito" data-fid="aj-ambito">
+        <option value="">Todo el presupuesto</option>
+        ${caps.map(x => `<option value="${esc(x.c.codigo)}" ${A.ambito === x.c.codigo ? "selected" : ""}>${"· ".repeat(x.nivel - 1)}${esc(x.c.codigo)} ${esc((x.c.resumen || "").slice(0, 44))}</option>`).join("")}
+      </select></label>
+    </div>
+    <div class="herramientas-ficha"><button type="button" data-accion="aj-calcular">Calcular</button>
+      ${pv ? `<button type="button" class="primario" data-accion="aj-aplicar">Aplicar ajuste</button>` : ""}</div>
+    ${pv ? `<div class="previa">
+      <div class="fila"><span>${A.ambito ? "Importe del capítulo " + esc(A.ambito) : "PEM"}</span><b>${eur(pv.antesAmb)} → ${eur(pv.despuesAmb)}</b></div>
+      ${A.ambito ? `<div class="fila"><span>PEM</span><b>${eur(pv.antesPEM)} → ${eur(pv.despuesPEM)}</b></div>` : ""}
+      <div class="fila"><span>Factor aplicado</span><b>× ${fmt(pv.k, 5)}</b></div>
+      <div class="fila"><span>Precios que cambian</span><b>${fmt(pv.hojas.length, 0)}</b></div>
+      ${A.ambito && Math.abs(pv.fuera) >= 0.01 ? `<div class="fila"><span>Efecto fuera del capítulo (recursos compartidos)</span><b>${pv.fuera > 0 ? "+" : ""}${eur(pv.fuera)}</b></div>` : ""}
+    </div>` : ""}`;
+
+  const total = pem(P);
+  $("lic-caps").innerHTML = `<h2>Resumen por capítulos</h2>
+    <div class="tabla-caja"><table><thead><tr><th class="w-cod">Capítulo</th><th>Resumen</th><th class="d">Importe</th><th class="d">%</th></tr></thead><tbody>
+    ${capitulos(P).filter(c => c.nivel === 1).map(({ c }) => { const ic = importeCap(P, c.codigo); return `<tr><td class="cod"><button type="button" class="enlace" data-accion="sel-cap" data-cod="${esc(c.codigo)}">${esc(c.codigo)}</button></td><td>${esc(c.resumen)}</td><td class="d">${fmt(ic)}</td><td class="d">${fmt(total ? ic / total * 100 : 0, 1)}</td></tr>`; }).join("")}
+    <tr class="sub"><td></td><td>PEM</td><td class="d">${fmt(total)}</td><td class="d">100,0</td></tr></tbody></table></div>`;
+}
+
+let _revT = null;
+function programarRevision() {
+  clearTimeout(_revT);
+  _revT = setTimeout(() => {
+    UI.revision = auditar(ED.P); UI.revisionEn = ED.cambios;
+    const e = UI.revision.filter(i => i.severidad === "Error").length;
+    $("c-rev").textContent = e ? String(e) : "";
+    $("c-rev").className = "c" + (e ? " err" : "");
+    if (UI.pestana === "p-rev") pintarRevision();
+  }, UI.revisionEn < 0 ? 0 : 700);
+}
+function pintarRevision() {
+  const P = ED.P;
+  const fij = ED.fijadas.map(f => ({ ...f, c: P.conceptos.get(f.codigo) })).filter(f => esFijada(f.c));
+  $("rev-fijadas").innerHTML = fij.length ? `<div class="caja tarjeta"><div class="seccion-cab"><h2>Precios del BC3 distintos de su descompuesto (${fij.length})</h2>
+    <button type="button" class="mini" data-accion="usar-desc-todas">Recalcular todas con su descompuesto</button></div>
+    <p>Se mantiene el precio del BC3. Recalcula las que quieras que sigan a sus recursos.</p>
+    <div class="tabla-caja"><table><thead><tr><th class="w-cod">Partida</th><th>Resumen</th><th class="d">Precio BC3</th><th class="d">Descompuesto</th><th></th></tr></thead><tbody>
+    ${fij.slice(0, 300).map(f => { const cap = capituloDe(f.codigo); return `<tr><td class="cod"><button type="button" class="enlace" ${cap ? `data-accion="sel-par" data-padre="${esc(cap)}"` : 'data-accion="sel-con"'} data-cod="${esc(f.codigo)}">${esc(f.codigo)}</button></td><td>${esc(f.c.resumen)}</td><td class="d">${fmt(f.c.precio)}</td><td class="d">${fmt(r2(precioDesc(P, f.codigo) || 0))}</td><td class="acc"><button type="button" class="mini" data-accion="usar-desc" data-cod="${esc(f.codigo)}">Recalcular</button></td></tr>`; }).join("")}
+    </tbody></table></div></div>` : "";
+  if (!UI.revision || UI.revisionEn !== ED.cambios) { UI.revision = auditar(P); UI.revisionEn = ED.cambios; }
+  const inc = UI.revision.filter(i => i.regla !== "R09");
+  $("rev-lista").innerHTML = inc.length ? inc.slice(0, 400).map(i => {
+    const cap = i.codigo ? capituloDe(i.codigo) : null;
+    const ir = i.codigo && P.conceptos.has(i.codigo) ? (esContenedor(P.conceptos.get(i.codigo)) ? `data-accion="sel-cap"` : cap ? `data-accion="sel-par" data-padre="${esc(cap)}"` : `data-accion="sel-con"`) : "";
+    return `<article class="inc ${i.severidad}"><span class="pill ${i.severidad}">${i.severidad}</span><span class="regla">${esc(i.regla)}</span>
+      <div class="cuerpo"><div class="tit">${i.codigo && ir ? `<button type="button" class="enlace" ${ir} data-cod="${esc(i.codigo)}">${esc(i.codigo)}</button> ` : ""}${esc(i.titulo)}</div>
+      ${i.resumen ? `<div>${esc(i.resumen)}</div>` : ""}<div class="det">${esc(i.detalle)}</div></div></article>`;
+  }).join("") + (inc.length > 400 ? `<p class="vacio" style="padding:12px 14px">Se muestran 400 de ${inc.length}.</p>` : "")
+    : `<p class="vacio" style="padding:16px">Sin incidencias: el presupuesto pasa todas las reglas del auditor.</p>`;
+}
+
+/* ------------------------------ acciones ------------------------------ */
+let _pintar = null, _foco = null, _punteroAbajo = false, _pintarAlSoltar = false;
+// Si se edita un campo y se pulsa un botón, el repintado espera a que termine el clic
+document.addEventListener("pointerdown", () => { _punteroAbajo = true; }, true);
+document.addEventListener("pointerup", () => { _punteroAbajo = false; if (_pintarAlSoltar) { _pintarAlSoltar = false; setTimeout(trasEditar, 0); } }, true);
+document.addEventListener("pointercancel", () => { _punteroAbajo = false; }, true);
+function repintar(fn) { if (_punteroAbajo) { const prev = _pintarDiferido; _pintarDiferido = () => { prev && prev(); fn(); }; _pintarAlSoltar = true; } else fn(); }
+let _pintarDiferido = null;
+function trasEditar() {
+  if (_punteroAbajo) { _pintarAlSoltar = true; return; }
+  if (_pintarDiferido) { const f = _pintarDiferido; _pintarDiferido = null; f(); }
+  // Pinta en la siguiente vuelta para no perder el foco del campo al que se ha pasado con Tab
+  clearTimeout(_pintar);
+  _pintar = setTimeout(() => {
+    const a = document.activeElement;
+    const fid = _foco || (a && a.dataset ? a.dataset.fid : null);
+    const selIni = a && typeof a.selectionStart === "number" ? [a.selectionStart, a.selectionEnd] : null;
+    _foco = null;
+    pintarTodo();
+    guardarBorrador();
+    if (fid) {
+      const el = document.querySelector(`[data-fid="${fid.replace(/["\\]/g, "\\$&")}"]`);
+      if (el) { el.focus({ preventScroll: true }); if (el.select && el.tagName === "INPUT") { try { el.select(); } catch (e) {} } else if (selIni && el.setSelectionRange) { try { el.setSelectionRange(...selIni); } catch (e) {} } }
+    }
+  }, 0);
+}
+function ejecutar(fn, { aviso = null } = {}) {
+  try {
+    const r = fn();
+    if (aviso) toast(typeof aviso === "function" ? aviso(r) : aviso, { deshacer: true });
+    trasEditar();
+    return r;
+  } catch (e) {
+    if (e instanceof ErrorEdicion) { toast(e.message, { error: true }); trasEditar(); return undefined; }
+    throw e;
+  }
+}
+
+document.addEventListener("change", e => {
+  const el = e.target, d = el.dataset;
+  if (!d || !d.op) return;
+  const valor = el.type === "radio" ? el.value : el.value;
+  const n = () => leerNumero(valor);
+  const num = () => { const v = n(); if (Number.isNaN(v)) throw new ErrorEdicion(`«${valor}» no es un número.`); return v; };
+  const i = +d.i, j = +d.j;
+  const igual = (a, b) => (a ?? null) === (b ?? null) || (Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) < 1e-9);
+  const P = ED.P;
+  switch (d.op) {
+    case "campo": {
+      const c = ED.P.conceptos.get(d.cod);
+      if (!c) return;
+      if (d.campo === "precio") ejecutar(() => { const v = num(); if (v === (precio(ED.P, d.cod) ?? null) && !c.hijos.length) return; editarCampo(d.cod, "precio", v ?? 0); });
+      else if ((c[d.campo] ?? "") !== valor) ejecutar(() => editarCampo(d.cod, d.campo, valor));
+      return;
+    }
+    case "codigo": {
+      const viejo = d.cod, nuevo = valor.trim();
+      if (nuevo === viejo) return;
+      ejecutar(() => {
+        renombrar(viejo, nuevo);
+        UI.abiertos.has(viejo) && (UI.abiertos.delete(viejo), UI.abiertos.add(nuevo));
+        if (UI.sel.codigo === viejo) UI.sel.codigo = nuevo;
+        if (UI.sel.capitulo === viejo) UI.sel.capitulo = nuevo;
+        _foco = `cod-${nuevo}`;
+      }, { aviso: `Código cambiado a ${nuevo}` });
+      return;
+    }
+    case "cantidad": return ejecutar(() => { const v = num() ?? 0; if (!igual(v, cantidad(P.conceptos.get(d.padre).hijos[i]))) editarCantidad(d.padre, i, v); });
+    case "linea": return ejecutar(() => {
+      const h = P.conceptos.get(d.padre).hijos[i], l = P.mediciones.get(claveM(d.padre, h.codigo)).lineas[j];
+      const v = d.campo === "comentario" ? valor.trim() : num();
+      if (!igual(v, l[d.campo])) editarLinea(d.padre, i, j, d.campo, v);
+    });
+    case "rend": return ejecutar(() => { const v = num() ?? 0; if (!igual(v, cantidad(P.conceptos.get(d.cod).hijos[j]))) editarRendimiento(d.cod, j, v); });
+    case "pct": return ejecutar(() => { const c = P.conceptos.get(d.cod), h = c.hijos[j], v = num() ?? 0; if (!igual(v, porcentajeDe(h, P.conceptos.get(h.codigo)))) editarPorcentaje(d.cod, j, v); });
+    case "k": return ejecutar(() => { const v = num(); if (!igual(v, ED.k[d.campo])) editarK(d.campo, v); });
+    case "mover-a": {
+      if (!valor) return;
+      const cod = ED.P.conceptos.get(d.padre).hijos[i].codigo;
+      return ejecutar(() => {
+        moverA(d.padre, i, valor);
+        UI.abiertos.add(valor);
+        if (UI.sel.tipo === "par") UI.sel.capitulo = valor;
+      }, { aviso: `${cod} movido a ${valor}` });
+    }
+    case "aj-modo": UI.ajuste.modo = valor; UI.ajuste.previa = null; UI.ajuste.valor = ""; return repintar(pintarLicitacion);
+    case "aj-valor": UI.ajuste.valor = valor; UI.ajuste.previa = null; return repintar(pintarLicitacion);
+    case "aj-ambito": UI.ajuste.ambito = valor; UI.ajuste.previa = null; return repintar(pintarLicitacion);
+  }
+});
+
+// Intro confirma; en las líneas de medición baja a la siguiente (y en la última crea otra)
+document.addEventListener("keydown", e => {
+  const el = e.target;
+  if (e.key === "Enter" && el.classList && el.classList.contains("ed") && el.tagName === "INPUT") {
+    e.preventDefault();
+    const d = el.dataset;
+    if (d.op === "linea") {
+      const cod = ED.P.conceptos.get(d.padre).hijos[+d.i].codigo;
+      const sig = +d.j + 1;
+      el.blur();   // dispara el change y guarda el valor
+      const m = ED.P.mediciones.get(claveM(d.padre, cod));
+      if (m && sig >= m.lineas.length) ejecutar(() => anadirLinea(d.padre, +d.i));
+      _foco = `ml-${d.padre}-${cod}-${sig}-${d.campo}`;
+      trasEditar();
+    } else if (d.op === "aj-valor") {
+      el.blur(); calcularAjuste();
+    } else if (el.id && el.id.startsWith("nr-")) {
+      document.querySelector('[data-accion="add-rec"]').click();
+    } else el.blur();
+    return;
+  }
+  if (e.key === "Escape") { $("menu-exportar").open = false; return; }
+  const enCampoTexto = el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT");
+  if ((e.ctrlKey || e.metaKey) && !enCampoTexto) {
+    const k = e.key.toLowerCase();
+    if (k === "z" && !e.shiftKey) { e.preventDefault(); accionDeshacer(); }
+    else if (k === "y" || (k === "z" && e.shiftKey)) { e.preventDefault(); accionRehacer(); }
+  }
+});
+
+function accionDeshacer() { const d = deshacer(); if (d) { toast(`Deshecho: ${d}`); trasEditar(); } }
+function accionRehacer() { const d = rehacer(); if (d) { toast(`Rehecho: ${d}`); trasEditar(); } }
+$("btn-deshacer").onclick = accionDeshacer;
+$("btn-rehacer").onclick = accionRehacer;
+
+const confirmando = new WeakMap();
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-accion]");
+  const menu = $("menu-exportar");
+  if (menu.open && !menu.contains(e.target)) menu.open = false;
+  if (!b) return;
+  const d = b.dataset, i = +d.i, j = +d.j, P = ED.P;
+  switch (d.accion) {
+    case "sel-cap": {
+      const cod = d.cod;
+      const R = raiz(P);
+      if (cod !== (R && R.codigo) && b.classList.contains("nodo")) {
+        const ya = UI.sel && UI.sel.tipo === "cap" && UI.sel.codigo === cod;
+        if (ya && UI.abiertos.has(cod)) UI.abiertos.delete(cod); else UI.abiertos.add(cod);
+      } else ancestrosCap(cod).forEach(a => UI.abiertos.add(a));
+      return seleccionar({ tipo: "cap", codigo: cod }, !b.classList.contains("nodo"));
+    }
+    case "sel-par": {
+      const l = lineas(P).find(x => x.codigo === d.cod && x.capitulo === d.padre);
+      if (l) l.ancestros.forEach(a => UI.abiertos.add(a));
+      return seleccionar({ tipo: "par", codigo: d.cod, capitulo: d.padre }, !b.classList.contains("nodo"));
+    }
+    case "sel-con": return seleccionar({ tipo: "con", codigo: d.cod }, true);
+    case "ir-revision": return mostrar("p-rev");
+    case "anadir": return ejecutar(() => {
+      const cod = anadirHijo(d.padre, { capitulo: d.capitulo === "1" });
+      UI.abiertos.add(d.padre);
+      UI.sel = d.capitulo === "1" ? { tipo: "cap", codigo: cod } : { tipo: "par", codigo: cod, capitulo: d.padre };
+      _foco = `res-${cod}`;
+      return cod;
+    }, { aviso: cod => `${cod} añadido` });
+    case "mover": return ejecutar(() => moverHijo(d.padre, i, +d.delta));
+    case "eliminar": {
+      if (!confirmando.get(b)) {
+        confirmando.set(b, true);
+        const txt = b.textContent;
+        b.classList.add("confirmar"); b.textContent = b.classList.contains("ico") ? "¿Seguro?" : "¿Eliminar? Pulsa otra vez";
+        setTimeout(() => { if (b.isConnected) { confirmando.delete(b); b.classList.remove("confirmar"); b.textContent = txt; } }, 3500);
+        return;
+      }
+      const cod = P.conceptos.get(d.padre).hijos[i].codigo;
+      return ejecutar(() => {
+        eliminarHijo(d.padre, i);
+        if (UI.sel && (UI.sel.codigo === cod || subarbol(cod).includes(UI.sel.codigo))) UI.sel = { tipo: "cap", codigo: d.padre };
+      }, { aviso: `${cod} eliminado` });
+    }
+    case "add-linea": return ejecutar(() => {
+      anadirLinea(d.padre, i);
+      const cod = P.conceptos.get(d.padre).hijos[i].codigo;
+      const m = P.mediciones.get(claveM(d.padre, cod));
+      _foco = `ml-${d.padre}-${cod}-${m.lineas.length - 1}-comentario`;
+    });
+    case "del-linea": return ejecutar(() => borrarLinea(d.padre, i, j));
+    case "del-rec": return ejecutar(() => borrarRecurso(d.cod, j), { aviso: "Recurso quitado del descompuesto" });
+    case "add-rec": return anadirRecursoDesdeFila(d.cod);
+    case "cerrado": return ejecutar(() => precioCerrado(d.cod), { aviso: `${d.cod} con precio cerrado` });
+    case "usar-desc": return ejecutar(() => usarDescompuesto(d.cod), { aviso: c => `Precio de ${d.cod} recalculado: ${eur(precio(ED.P, d.cod))}` });
+    case "usar-desc-todas": return ejecutar(() => {
+      const cods = ED.fijadas.map(f => f.codigo).filter(c => esFijada(P.conceptos.get(c)));
+      transaccion(`Recalcular ${cods.length} partidas`, { c: cods }, () => cods.forEach(c => { P.conceptos.get(c).precio = null; }));
+      return cods.length;
+    }, { aviso: n => `${n} partidas recalculadas con su descompuesto` });
+    case "filtro-tipo": UI.filtroTipo = d.tipo || null; return pintarRecursos();
+    case "aj-calcular": return calcularAjuste();
+    case "aj-aplicar": {
+      const o = opcionesAjuste(); if (!o) return;
+      return ejecutar(() => { aplicarAjuste(o); UI.ajuste.previa = null; UI.ajuste.valor = ""; },
+        { aviso: () => `Precios ajustados. PEM: ${eur(pem(ED.P))}` });
+    }
+  }
+});
+
+function seleccionar(sel, desdeFicha) {
+  UI.sel = sel;
+  if (UI.pestana !== "p-arbol") mostrar("p-arbol");
+  pintarArbol(); pintarFicha();
+  if (desdeFicha) $("ficha").scrollIntoView?.({ block: "start", behavior: "smooth" });
+  const actual = $("arbol").querySelector('[aria-current="true"]');
+  if (actual) actual.scrollIntoView?.({ block: "nearest" });
+}
+
+function anadirRecursoDesdeFila(cod) {
+  const P = ED.P;
+  const codigo = $("nr-cod").value.trim();
+  const tipoSel = $("nr-tipo").value;
+  const existe = P.conceptos.get(codigo);
+  const rend = leerNumero($("nr-rend").value);
+  const pr = leerNumero($("nr-precio").value);
+  if (Number.isNaN(rend) || Number.isNaN(pr)) return toast("El rendimiento y el precio tienen que ser números.", { error: true });
+  const esPct = tipoSel === "%" && !existe;
+  return ejecutar(() => {
+    const r = anadirRecurso(cod, {
+      codigo: esPct && !codigo.startsWith("%") ? "%" + codigo : codigo,
+      tipo: esPct ? "0" : tipoSel,
+      unidad: esPct ? "%" : $("nr-ud").value,
+      resumen: $("nr-res").value || (esPct ? "Medios auxiliares" : ""),
+      precio: esPct ? 0.01 : (pr ?? 0),
+      rendimiento: rend ?? 1,
+    });
+    _foco = "nr-cod";
+    return r;
+  }, { aviso: r => r && r.sinDesc ? `Recurso añadido. Ahora el precio de ${cod} sale de su descompuesto.` : "Recurso añadido" });
+}
+// Al escribir un código que ya existe se rellenan sus datos
+document.addEventListener("input", e => {
+  if (e.target.id === "nr-cod") {
+    const c = ED.P.conceptos.get(e.target.value.trim());
+    for (const id of ["nr-ud", "nr-res", "nr-precio"]) $(id).disabled = !!c;
+    if (c) {
+      $("nr-ud").value = c.unidad; $("nr-res").value = c.resumen; $("nr-precio").value = enCampo(precio(ED.P, c.codigo));
+      const t = tipoRecurso(c); $("nr-tipo").value = t === "PC" ? "%" : TIPOS[t].tipo;
+    }
+  } else if (e.target.id === "buscar") { UI.busqueda = e.target.value; pintarArbol(); }
+  else if (e.target.id === "buscar-rec") { UI.buscaRec = e.target.value; pintarRecursos(); }
+});
+
+function opcionesAjuste() {
+  const A = UI.ajuste, v = leerNumero(A.valor);
+  if (v === null || Number.isNaN(v)) { toast(A.modo === "pct" ? "Escribe el % de variación, por ejemplo -5." : "Escribe el importe al que quieres llegar.", { error: true }); return null; }
+  return { modo: A.modo, valor: v, ambito: A.ambito || null };
+}
+function calcularAjuste() {
+  const o = opcionesAjuste(); if (!o) return;
+  try { UI.ajuste.previa = simularAjuste(o); }
+  catch (e) { if (e instanceof ErrorEdicion) toast(e.message, { error: true }); else throw e; }
+  pintarLicitacion();
+}
+
+document.querySelectorAll(".pestana").forEach(t => t.onclick = () => mostrar(t.dataset.panel));
+$("plegar").onclick = () => { UI.abiertos.clear(); pintarArbol(); };
+
+/* ------------------------------ avisos ------------------------------ */
+function toast(msg, { error = false, deshacer: conDeshacer = false } = {}) {
+  const t = $("toast");
+  t.className = "toast" + (error ? " error" : "");
+  t.innerHTML = `<span>${esc(msg)}</span>` + (conDeshacer ? `<button type="button" id="toast-deshacer">Deshacer</button>` : "");
+  t.hidden = false;
+  if (conDeshacer) $("toast-deshacer").onclick = () => { t.hidden = true; accionDeshacer(); };
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.hidden = true, error ? 6000 : 4500);
+}
+
+/* ------------------------------ archivos ------------------------------ */
+async function abrirArchivo(file, forzar = false) {
+  if (!file) return;
+  if (!/\.bc3$/i.test(file.name)) { toast(`«${file.name}» no es un .bc3. Exporta el presupuesto desde Presto en formato BC3.`, { error: true }); return; }
+  if (hayPendientes() && !forzar) {
+    UI.pendiente = file;
+    const av = $("aviso-abrir");
+    av.hidden = false;
+    av.innerHTML = `<span>Tienes <b>cambios sin exportar</b> en ${esc(ED.nombre)}. Si abres ${esc(file.name)} se perderán.</span>
+      <span class="acciones"><button type="button" class="mini" id="abrir-exportar">Exportar BC3 primero</button><button type="button" class="mini" id="abrir-igual">Abrir igualmente</button><button type="button" class="mini" id="abrir-cancelar">Cancelar</button></span>`;
+    $("abrir-exportar").onclick = () => exportar("bc3");
+    $("abrir-igual").onclick = () => { av.hidden = true; abrirArchivo(UI.pendiente, true); };
+    $("abrir-cancelar").onclick = () => { av.hidden = true; UI.pendiente = null; };
+    return;
+  }
+  $("aviso-abrir").hidden = true;
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const { texto, codificacion } = decodificarBC3(bytes);
+  cargar(texto, file.name, codificacion, false);
+  borrarBorrador();
+  toast(`${file.name} abierto`);
+}
+$("entrada-bc3").addEventListener("change", e => { abrirArchivo(e.target.files[0]); e.target.value = ""; });
+$("btn-nuevo").onclick = () => {
+  if (hayPendientes()) { toast("Exporta o descarta los cambios antes de empezar otro presupuesto: abre un BC3 para ver las opciones.", { error: true }); return; }
+  cargar(nuevoPresupuestoTexto(), "nuevo_presupuesto.bc3", "windows-1252", false);
+  ED.cambios = 1; UI.exportadoEn = 0;
+  pintarCabecera();
+};
+const barra = $("barra");
+["dragenter", "dragover"].forEach(ev => document.addEventListener(ev, e => { if (e.dataTransfer && [...e.dataTransfer.types].includes("Files")) { e.preventDefault(); barra.classList.add("encima"); } }));
+["dragleave", "drop"].forEach(ev => document.addEventListener(ev, e => { if (ev === "drop" || e.target === document.documentElement) barra.classList.remove("encima"); }));
+document.addEventListener("drop", e => { if (e.dataTransfer && e.dataTransfer.files.length) { e.preventDefault(); abrirArchivo(e.dataTransfer.files[0]); } });
+window.addEventListener("beforeunload", e => { if (hayPendientes()) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ------------------------------ exportar ------------------------------ */
+function capacidadDescargas() {
+  if (!(window.claude && typeof window.claude.use === "function")) return Promise.resolve(null);
+  return window.claude.use("downloads").catch(() => null);
+}
+setTimeout(capacidadDescargas, 0);
+async function guardar(blob, nombre) {
+  const dl = await capacidadDescargas();
+  if (dl) {
+    try { await dl.save({ filename: nombre, data: blob }); return true; }
+    catch (e) { if (e && e.code !== "declined") toast(e && e.code === "rate_limited" ? "Ya hay una descarga pendiente de confirmar." : "No se ha podido guardar el archivo en esta vista.", { error: true }); return false; }
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = nombre;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  return true;
+}
+async function exportar(tipo) {
+  $("menu-exportar").open = false;
+  const base = (ED.nombre || "presupuesto").replace(/\.bc3$/i, "").replace(/_editado$/, "");
+  try {
+    if (tipo === "bc3") {
+      const bytes = exportarBC3();
+      const nombre = `${base}_editado.bc3`;
+      if (await guardar(new Blob([bytes], { type: "application/octet-stream" }), nombre)) {
+        UI.exportadoEn = ED.cambios;
+        borrarBorrador();
+        $("aviso-abrir").hidden = true;
+        if (UI.pendiente) { const f = UI.pendiente; UI.pendiente = null; abrirArchivo(f, true); }
+        pintarCabecera();
+        toast(`${nombre} exportado`);
+      }
+      return;
+    }
+    if (typeof ExcelJS === "undefined") { toast("No se ha podido cargar la librería de Excel de la carpeta lib.", { error: true }); return; }
+    toast("Generando el Excel…");
+    await new Promise(r => setTimeout(r, 30));
+    const conPrecios = tipo === "presupuesto";
+    const buf = await libroPresto(ED.P, ExcelJS, { conPrecios }).wb.xlsx.writeBuffer();
+    const nombre = `${base}_${conPrecios ? "presupuesto" : "mediciones"}.xlsx`;
+    if (await guardar(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), nombre)) toast(`${nombre} exportado`);
+  } catch (e) {
+    toast("No se ha podido exportar: " + (e && e.message ? e.message : e), { error: true });
+  }
+}
+document.querySelectorAll("[data-exportar]").forEach(b => b.addEventListener("click", () => exportar(b.dataset.exportar)));
+
+/* ------------------------------ borrador ------------------------------ */
+const BD = {
+  abrir() {
+    return new Promise((res, rej) => {
+      try {
+        const r = indexedDB.open("herramientas-bc3", 1);
+        r.onupgradeneeded = () => r.result.createObjectStore("borradores");
+        r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+      } catch (e) { rej(e); }
+    });
+  },
+  async op(modo, fn) {
+    try {
+      const db = await BD.abrir();
+      return await new Promise((res, rej) => { const t = db.transaction("borradores", modo); const r = fn(t.objectStore("borradores")); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); });
+    } catch (e) { return null; }
+  },
+  guardar: v => BD.op("readwrite", s => s.put(v, "editor")),
+  leer: () => BD.op("readonly", s => s.get("editor")),
+  borrar: () => BD.op("readwrite", s => s.delete("editor")),
+};
+let _borT = null;
+function guardarBorrador() {
+  if (!hayPendientes()) return;
+  clearTimeout(_borT);
+  _borT = setTimeout(() => BD.guardar({ nombre: ED.nombre, cod: ED.cod, texto: textoBC3(), fecha: Date.now(), cambios: ED.deshacer.length }), 1200);
+}
+function borrarBorrador() { clearTimeout(_borT); BD.borrar(); }
+async function ofrecerBorrador() {
+  const b = await BD.leer();
+  if (!b || !b.texto) return;
+  const av = $("aviso-borrador");
+  const cuando = new Date(b.fecha).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" });
+  av.hidden = false;
+  av.innerHTML = `<span>Hay un borrador sin exportar de <b>${esc(b.nombre)}</b> (${cuando}, ${b.cambios} cambio${b.cambios === 1 ? "" : "s"}).</span>
+    <span class="acciones"><button type="button" class="mini primario" id="bor-recuperar">Recuperar</button><button type="button" class="mini" id="bor-descartar">Descartar</button></span>`;
+  $("bor-recuperar").onclick = () => {
+    av.hidden = true;
+    cargar(b.texto, b.nombre, b.cod, false);
+    ED.cambios = 1; UI.exportadoEn = 0;   // sigue pendiente de exportar
+    pintarTodo();
+    toast(`Borrador de ${b.nombre} recuperado`);
+  };
+  $("bor-descartar").onclick = () => { av.hidden = true; borrarBorrador(); };
+}
+
+/* ------------------------------ inicio ------------------------------ */
+cargar(EJEMPLO_BC3, "presupuesto_ejemplo.bc3", "windows-1252", true);
+ofrecerBorrador();
+</script>
+
+</body>
+</html>

@@ -491,7 +491,9 @@ function precioDesc(P, cod, pila = new Set()) {
   for (const h of c.hijos) {
     const hc = P.conceptos.get(h.codigo);
     if (!hc) continue;
-    const p = (hc.precio !== null ? hc.precio : precioDesc(P, hc.codigo, pila2)) || 0;
+    // Auxiliar con descompuesto: su precio se redondea a céntimos, como en Presto
+    const sub = hc.precio !== null ? hc.precio : precioDesc(P, hc.codigo, pila2);
+    const p = (hc.precio !== null || sub === null ? sub : r2(sub)) || 0;
     acum += esPorcentaje(hc) ? acum * fraccionPorcentaje(p, cantidad(h)) : cantidad(h) * p;
   }
   return acum;

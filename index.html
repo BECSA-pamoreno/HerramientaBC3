@@ -48,7 +48,7 @@ body {
   padding-inline: 16px;
   padding-block: calc(32px + env(safe-area-inset-top, 0px)) calc(40px + env(safe-area-inset-bottom, 0px));
 }
-.envoltura { max-width: 960px; margin: 0 auto; display: grid; gap: 28px; }
+.envoltura { max-width: 1120px; margin: 0 auto; display: grid; gap: 28px; }
 
 .cab { display: grid; gap: 10px; }
 .cab h1 {
@@ -66,7 +66,7 @@ body {
 .registro b { color: var(--acento); font-weight: 500; }
 .registro i { font-style: normal; color: var(--tinta-3); }
 
-.herramientas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px; }
+.herramientas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }
 .tarjeta {
   background: var(--superficie); border: 1px solid var(--linea); border-radius: 12px;
   padding: 22px; display: grid; gap: 14px; align-content: start;
@@ -101,7 +101,7 @@ body {
 <main class="envoltura">
   <header class="cab">
     <h1>Herramientas <span>BC3</span></h1>
-    <p>Revisa y consulta presupuestos en formato FIEBDC-3, el que exportan Presto, Arquímedes, TCQ o CYPE. Abres el archivo y lo tienes al momento, desde el ordenador o el móvil.</p>
+    <p>Revisa, consulta y edita presupuestos en formato FIEBDC-3, el que exportan Presto, Arquímedes, TCQ o CYPE. Abres el archivo y lo tienes al momento, desde el ordenador o el móvil.</p>
     <div class="registro" aria-label="Ejemplo de registro BC3"><b>~C</b>|02.01|<b>m3</b>|Hormigón HA-25/B/20/IIa en zapatas|<b>94.59</b>|280926|0| <i>&nbsp;← una partida: código, unidad, resumen y precio</i></div>
   </header>
 
@@ -129,6 +129,18 @@ body {
         <li>Exporta a Excel con el mismo formato que Presto, con o sin precios para pedir ofertas</li>
       </ul>
       <span class="ir">Abrir el visor</span>
+    </a>
+    <a class="tarjeta" href="editor.html">
+      <span class="rot">Preparar la licitación</span>
+      <h2>Editor <span>BC3</span></h2>
+      <p>Abre el BC3, cámbialo como en Presto y vuelve a exportarlo.</p>
+      <ul>
+        <li>Precios, mediciones línea a línea y descompuestos, con deshacer</li>
+        <li>Añadir, mover, renombrar y eliminar capítulos y partidas</li>
+        <li>GG, BI, baja e IVA, y ajuste de precios a un importe objetivo</li>
+        <li>Exporta el BC3 sin tocar lo que no has editado, y a Excel formato Presto</li>
+      </ul>
+      <span class="ir">Abrir el editor</span>
     </a>
   </section>
 
