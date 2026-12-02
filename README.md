@@ -6,7 +6,9 @@ Todo se procesa en el navegador: el BC3 no se sube a ningún servidor.
 - `index.html`: página de inicio
 - `auditor.html`: auditoría automática con 22 reglas e informe Excel
 - `visor.html`: árbol del presupuesto, descompuestos, mediciones y recursos; exporta a Excel en formato Presto
-- `editor.html`: edita precios, mediciones, partidas, descompuestos y datos de licitación (GG, BI, baja, IVA)
+- `editor.html`: edita precios, mediciones, partidas, descompuestos y datos de licitación (GG, BI, baja, IVA);
+  añade, copia, pega, duplica, mueve (también arrastrando) y borra capítulos, subcapítulos y partidas;
+  copia partidas y capítulos de otro BC3 abierto al lado (otra obra o un banco de precios)
   y exporta el BC3 editado. Lo que no se toca sale exactamente igual que en el archivo original.
   Guarda un borrador en el navegador hasta que exportes.
 - `lib/`: librerías de Excel incluidas para no depender de un CDN: ExcelJS 4.4.0 (MIT), que usa el visor

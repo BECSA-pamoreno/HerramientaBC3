@@ -141,7 +141,7 @@ button[disabled]:hover { border-color: var(--linea); }
 .dos { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 16px; align-items: start; }
 @media (max-width: 900px) { .dos { grid-template-columns: minmax(0, 1fr); } }
 .caja { background: var(--superficie); border: 1px solid var(--linea); border-radius: 10px; }
-.arbol-caja { display: grid; grid-template-rows: auto minmax(0, 1fr); max-height: min(80vh, 960px); position: sticky; top: calc(8px + env(safe-area-inset-top, 0px)); }
+.arbol-caja { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; max-height: min(80vh, 960px); position: sticky; top: calc(8px + env(safe-area-inset-top, 0px)); }
 @media (max-width: 900px) { .arbol-caja { max-height: 46vh; position: static; } }
 .arbol-cab { padding: 10px; border-bottom: 1px solid var(--linea); display: flex; gap: 8px; }
 .arbol-cab input {
@@ -150,6 +150,61 @@ button[disabled]:hover { border-color: var(--linea); }
 }
 .arbol-cab button { padding: 6px 10px; font-size: 12px; }
 .arbol { overflow: auto; padding: 6px 0; }
+.arbol-acc { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 10px; border-bottom: 1px solid var(--linea); }
+.arbol-acc button { padding: 4px 8px; font-size: 12px; }
+.porta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 7px 12px; border-top: 1px solid var(--linea); font-size: 12px; color: var(--tinta-2); background: var(--editable); }
+.porta b { font-family: var(--mono); font-weight: 500; color: var(--acento); }
+.porta .acciones { margin-left: auto; gap: 4px; }
+.porta button { padding: 3px 8px; font-size: 11px; }
+.nodo.cortado { opacity: .45; }
+/* BC3 de origen (copiar de otro BC3) */
+body.con-origen .envoltura { max-width: 1780px; }
+#p-arbol.con-origen { grid-template-columns: minmax(260px, 340px) minmax(0, 1fr) minmax(280px, 390px); }
+@media (max-width: 1250px) {
+  /* Árbol y origen uno encima del otro a la izquierda, la ficha a la derecha */
+  #p-arbol.con-origen { grid-template-columns: minmax(260px, 360px) minmax(0, 1fr); }
+  #p-arbol.con-origen .arbol-caja { grid-column: 1; grid-row: 1; position: static; max-height: 50vh; }
+  #p-arbol.con-origen .origen-caja { grid-column: 1; grid-row: 2; position: static; max-height: 62vh; }
+  #p-arbol.con-origen .ficha { grid-column: 2; grid-row: 1 / span 2; }
+}
+@media (max-width: 900px) {
+  #p-arbol.con-origen { grid-template-columns: minmax(0, 1fr); }
+  #p-arbol.con-origen .arbol-caja, #p-arbol.con-origen .origen-caja, #p-arbol.con-origen .ficha { grid-column: 1; grid-row: auto; }
+  #p-arbol.con-origen .origen-caja { max-height: 70vh; }
+  #p-arbol.con-origen .ficha { order: 1; }
+}
+.origen-caja { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; max-height: min(80vh, 960px); position: sticky; top: calc(8px + env(safe-area-inset-top, 0px)); border-style: dashed; }
+.origen-caja[hidden] { display: none; }
+.origen-cab { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--linea); background: var(--editable); border-radius: 10px 10px 0 0; }
+.origen-tit { display: grid; gap: 1px; flex: 1; min-width: 0; }
+.origen-tit .rot { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-3); }
+.origen-tit b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.origen-tit small { font-size: 12px; color: var(--tinta-2); }
+.origen-cab .boton.mini { padding: 4px 8px; font-size: 11px; }
+.origen-pie { border-top: 1px solid var(--linea); padding: 10px 12px; display: grid; gap: 8px; font-size: 12px; color: var(--tinta-2); }
+.origen-pie .sel-o { display: grid; gap: 2px; }
+.origen-pie .sel-o b { color: var(--tinta); font-size: 13px; }
+.origen-pie .sel-o .cod { font-family: var(--mono); color: var(--acento); }
+.origen-pie .txt-o { max-height: 4.5em; overflow: hidden; color: var(--tinta-3); }
+.origen-pie .estado-o { padding: 5px 8px; border-radius: 6px; background: var(--editable); }
+.origen-pie .estado-o.distinto { background: var(--mq-bg); color: var(--tinta); }
+.origen-pie .fila-o { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.origen-pie .fila-o .acciones { margin-left: auto; display: flex; gap: 6px; }
+.origen-pie label.chk { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--tinta); }
+.origen-pie .destino-o b { color: var(--tinta); font-weight: 600; }
+.mas-o { padding: 8px 12px; font-size: 12px; color: var(--tinta-3); }
+.nodo.drop-dentro { box-shadow: inset 0 0 0 2px var(--acento); }
+.nodo.drop-antes { box-shadow: inset 0 2px 0 var(--acento); }
+.nodo.drop-despues { box-shadow: inset 0 -2px 0 var(--acento); }
+.nodo[draggable="true"] { cursor: grab; }
+.menu-ctx {
+  position: fixed; z-index: 60; min-width: 250px; padding: 4px; display: grid;
+  background: var(--superficie); border: 1px solid var(--linea); border-radius: 8px; box-shadow: var(--sombra);
+}
+.menu-ctx button { border: 0; background: none; border-radius: 5px; padding: 7px 10px; font-weight: 500; display: flex; justify-content: space-between; gap: 18px; text-align: left; }
+.menu-ctx button:hover:not([disabled]), .menu-ctx button:focus-visible { background: var(--acento-suave); }
+.menu-ctx kbd { font-family: var(--mono); font-size: 11px; color: var(--tinta-3); }
+.menu-ctx hr { border: 0; border-top: 1px solid var(--linea-suave); margin: 4px 2px; }
 .nodo {
   display: grid; grid-template-columns: 18px auto minmax(0, 1fr) auto; gap: 6px; align-items: baseline;
   width: 100%; text-align: left; border: 0; border-radius: 0; background: none; padding: 5px 12px 5px 0; font-weight: 400;
@@ -299,6 +354,8 @@ tr.capitulo td { font-weight: 700; }
       <button id="btn-nuevo" type="button">Nuevo</button>
       <label class="boton" for="entrada-bc3">Abrir BC3…</label>
       <input id="entrada-bc3" type="file" accept=".bc3,.BC3" hidden>
+      <label class="boton" for="entrada-origen" title="Abre otro BC3 (otra obra o un banco de precios) a la derecha para copiar de él partidas y capítulos">Copiar de otro BC3…</label>
+      <input id="entrada-origen" type="file" accept=".bc3,.BC3" hidden>
       <details class="desplegable" id="menu-exportar">
         <summary class="boton primario">Exportar</summary>
         <div class="menu" role="menu">
@@ -335,9 +392,35 @@ tr.capitulo td { font-weight: 700; }
         <input id="buscar" type="search" placeholder="Buscar código o texto…" aria-label="Buscar en el presupuesto">
         <button id="plegar" type="button" title="Plegar todo">Plegar</button>
       </div>
+      <div class="arbol-acc" role="toolbar" aria-label="Acciones sobre lo seleccionado">
+        <button type="button" data-accion="t-add-par" title="Añadir una partida (debajo de la seleccionada o dentro del capítulo)">+ Partida</button>
+        <button type="button" data-accion="t-add-cap" title="Añadir un capítulo al mismo nivel">+ Capítulo</button>
+        <button type="button" data-accion="t-add-sub" title="Añadir un subcapítulo dentro del capítulo seleccionado">+ Subcapítulo</button>
+        <button type="button" data-accion="t-copiar" title="Copiar (Ctrl+C)">Copiar</button>
+        <button type="button" data-accion="t-cortar" title="Cortar (Ctrl+X)">Cortar</button>
+        <button type="button" data-accion="t-pegar" title="Pegar (Ctrl+V)">Pegar</button>
+        <button type="button" data-accion="t-duplicar" title="Duplicar como partida independiente (Ctrl+D)">Duplicar</button>
+        <button type="button" data-accion="t-subir" title="Subir (Alt+↑)" aria-label="Subir">↑</button>
+        <button type="button" data-accion="t-bajar" title="Bajar (Alt+↓)" aria-label="Bajar">↓</button>
+        <button type="button" data-accion="t-eliminar" title="Eliminar (Supr)">Eliminar</button>
+      </div>
       <div class="arbol" id="arbol" role="tree"></div>
+      <div class="porta" id="porta" hidden></div>
     </div>
     <article class="caja ficha" id="ficha"></article>
+    <aside class="caja origen-caja" id="panel-origen" aria-label="BC3 de origen (solo lectura)" hidden>
+      <div class="origen-cab">
+        <div class="origen-tit"><span class="rot">Copiar de · solo lectura</span><b id="origen-nombre"></b><small id="origen-info"></small></div>
+        <label class="boton mini" for="entrada-origen" title="Abrir otro BC3 de origen">Cambiar</label>
+        <button type="button" class="ico" data-accion="origen-cerrar" title="Cerrar el BC3 de origen" aria-label="Cerrar el BC3 de origen">✕</button>
+      </div>
+      <div class="arbol-cab">
+        <input id="buscar-origen" type="search" placeholder="Buscar en el origen…" aria-label="Buscar en el BC3 de origen">
+        <button id="plegar-origen" type="button" title="Plegar todo">Plegar</button>
+      </div>
+      <div class="arbol" id="arbol-origen" role="tree"></div>
+      <div class="origen-pie" id="origen-pie"></div>
+    </aside>
   </section>
 
   <section id="p-rec" role="tabpanel" class="panel" hidden>
@@ -362,9 +445,10 @@ tr.capitulo td { font-weight: 700; }
     <div class="caja" id="rev-lista"></div>
   </section>
 
-  <p class="pie">Arrastra un .bc3 a cualquier parte de la página. El archivo se edita en tu navegador y no se sube a ningún sitio. Los cambios se guardan como borrador en este navegador hasta que exportes.</p>
+  <p class="pie">En el árbol: botón derecho para el menú de opciones, arrastra para mover (con Ctrl pulsado, copia) y Ctrl+C / Ctrl+V / Ctrl+D / Supr como atajos. Arrastra un .bc3 a cualquier parte de la página. Con «Copiar de otro BC3…» abres a la derecha otra obra o un banco de precios y copias de él partidas o capítulos completos, con su descompuesto, textos y mediciones. El archivo se edita en tu navegador y no se sube a ningún sitio. Los cambios se guardan como borrador en este navegador hasta que exportes.</p>
 </div>
 <div id="toast" class="toast" role="status" hidden></div>
+<div id="menu-ctx" class="menu-ctx" role="menu" hidden></div>
 <datalist id="dl-unidades"><option value="m"><option value="m2"><option value="m3"><option value="ud"><option value="kg"><option value="t"><option value="h"><option value="l"><option value="PA"><option value="%"><option value="mes"><option value="km"></datalist>
 <datalist id="dl-recursos"></datalist>
 
@@ -1350,13 +1434,19 @@ function codigoLibre(base) {
   return cod;
 }
 function siguienteCodigoHijo(padre, capitulo) {
+  // Sigue la numeración de los hermanos: 02.01, 02.02… → 02.03; si no hay, 01 en la raíz y 02.01 dentro
   const P = ED.P, R = raiz(P);
   const c = P.conceptos.get(padre);
   const base = R && padre === R.codigo ? "" : padre + ".";
-  const usados = new Set(c.hijos.map(h => h.codigo));
-  for (let i = c.hijos.length + 1; i < 1000; i++) {
-    const cod = base + String(i).padStart(capitulo || !base ? 2 : 3, "0");
-    if (!P.conceptos.has(cod) && !usados.has(cod)) return cod;
+  const re = new RegExp("^" + base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(\\d+)$");
+  let max = 0, ancho = 2;
+  for (const h of c.hijos) {
+    const m = h.codigo.match(re);
+    if (m) { max = Math.max(max, parseInt(m[1], 10)); ancho = m[1].length; }
+  }
+  for (let n = max + 1; n < max + 1000; n++) {
+    const cod = base + String(n).padStart(ancho, "0");
+    if (!P.conceptos.has(cod)) return cod;
   }
   return codigoLibre(base || "N");
 }
@@ -1538,14 +1628,17 @@ function precioCerrado(cod) {
 }
 
 // Estructura
-function anadirHijo(padre, { capitulo = false, codigo = null } = {}) {
+const esContenedorC = c => !!c && (esCapitulo(c) || esRaiz(c));
+const insertar = (arr, pos, x) => { if (pos === null || pos === undefined || pos >= arr.length) arr.push(x); else arr.splice(Math.max(0, pos), 0, x); };
+
+function anadirHijo(padre, { capitulo = false, codigo = null, pos = null } = {}) {
   const P = ED.P, cp = P.conceptos.get(padre);
-  if (!cp || !(esCapitulo(cp) || esRaiz(cp))) fallo("Solo se puede añadir dentro de un capítulo.");
+  if (!esContenedorC(cp)) fallo("Solo se puede añadir dentro de un capítulo.");
   const cod = codigo || siguienteCodigoHijo(padre, capitulo);
   if (P.conceptos.has(cod)) fallo(`Ya existe ${cod}.`);
   return transaccion(capitulo ? `Añadir capítulo ${cod}` : `Añadir partida ${cod}`, { c: [padre, cod] }, () => {
     nuevoConcepto(cod, capitulo ? { capitulo: true, resumen: "Nuevo capítulo" } : { unidad: "ud", resumen: "Nueva partida" });
-    cp.hijos.push({ codigo: cod, factor: 1, rendimiento: capitulo ? 1 : 0 });
+    insertar(cp.hijos, pos, { codigo: cod, factor: 1, rendimiento: capitulo ? 1 : 0 });
     return cod;
   });
 }
@@ -1577,21 +1670,243 @@ function moverHijo(padre, i, delta) {
     cp.hijos.splice(j, 0, h);
   });
 }
-function moverA(padre, i, destino) {
+// Mueve el hijo i de padre a destino, en la posición pos (null = al final). Sirve también dentro del mismo capítulo.
+function moverA(padre, i, destino, pos = null) {
   const P = ED.P, cp = P.conceptos.get(padre), cd = P.conceptos.get(destino), h = cp.hijos[i];
-  if (!cd || !(esCapitulo(cd) || esRaiz(cd))) fallo("El destino tiene que ser un capítulo.");
-  if (destino === padre) return;
+  if (!h) fallo("Ese elemento ya no está en su capítulo.");
+  if (!esContenedorC(cd)) fallo("El destino tiene que ser un capítulo.");
+  if (destino === padre) {
+    let j = pos === null ? cp.hijos.length - 1 : (pos > i ? pos - 1 : pos);
+    j = Math.max(0, Math.min(j, cp.hijos.length - 1));
+    if (j === i) return;
+    return transaccion(`Mover ${h.codigo}`, { c: [padre] }, () => { cp.hijos.splice(i, 1); cp.hijos.splice(j, 0, h); });
+  }
   if (subarbol(h.codigo).includes(destino)) fallo("No se puede mover un capítulo dentro de sí mismo.");
   if (cd.hijos.some(x => x.codigo === h.codigo)) fallo(`${h.codigo} ya está en ${destino}.`);
   const kV = claveM(padre, h.codigo), kN = claveM(destino, h.codigo);
   return transaccion(`Mover ${h.codigo} a ${destino}`, { c: [padre, destino], m: [kV, kN] }, () => {
     cp.hijos.splice(i, 1);
-    cd.hijos.push(h);
+    insertar(cd.hijos, pos, h);
     const m = P.mediciones.get(kV);
     if (m && !cp.hijos.some(x => x.codigo === h.codigo)) {
       P.mediciones.delete(kV);
       P.mediciones.set(kN, { ...m, padre: destino });
     }
+  });
+}
+
+/* ------------------------- copiar, pegar, duplicar ------------------------- */
+function codigoCopia(cod, reservados) {
+  const base = cod.replace(/-\d+$/, "").slice(0, 16);
+  for (let n = 2; n < 1000; n++) {
+    const c = `${base}-${n}`;
+    if (!ED.P.conceptos.has(c) && !reservados.has(c)) return c;
+  }
+  fallo(`No hay código libre para copiar ${cod}.`);
+}
+function codigoCapituloNuevo(padre, reservados) {
+  const P = ED.P, R = raiz(P);
+  const base = R && padre === R.codigo ? "" : padre + ".";
+  for (let i = 1; i < 1000; i++) {
+    const c = base + String(i).padStart(2, "0");
+    if (!P.conceptos.has(c) && !reservados.has(c) && c.length <= 20) return c;
+  }
+  return codigoCopia(base || "CAP", reservados);
+}
+// Prepara una copia de (padre, i) dentro de destino sin tocar el modelo.
+// modo "referencia": las partidas son las mismas (precio y descompuesto comunes) y su medición se copia.
+// modo "copia": las partidas pasan a ser independientes, con código nuevo.
+// Los capítulos copiados siempre reciben código nuevo.
+function planPegar(padre, i, destino, modo) {
+  const P = ED.P, h0 = P.conceptos.get(padre).hijos[i];
+  const reservados = new Set(), conceptos = [], meds = [];
+  const copiarNodo = (h, padreViejo, padreNuevo, pila) => {
+    const c = P.conceptos.get(h.codigo);
+    if (!c || pila.includes(h.codigo)) return { ...h };
+    if (esCapitulo(c)) {
+      const nuevo = codigoCapituloNuevo(padreNuevo, reservados);
+      reservados.add(nuevo);
+      const cn = { ...clonC(c), codigo: nuevo, raw: nuevo + "#", definido: true, hijos: [] };
+      conceptos.push(cn);
+      for (const x of c.hijos) cn.hijos.push(copiarNodo(x, c.codigo, nuevo, [...pila, h.codigo]));
+      return { codigo: nuevo, factor: h.factor, rendimiento: h.rendimiento };
+    }
+    let cod = h.codigo;
+    if (modo === "copia") {
+      cod = codigoCopia(h.codigo, reservados);
+      reservados.add(cod);
+      conceptos.push({ ...clonC(c), codigo: cod, raw: cod, definido: true });
+    }
+    const m = P.mediciones.get(claveM(padreViejo, h.codigo));
+    if (m) meds.push([claveM(padreNuevo, cod), { ...clonM(m), padre: padreNuevo, hijo: cod }]);
+    return { codigo: cod, factor: h.factor, rendimiento: h.rendimiento };
+  };
+  const hijo = copiarNodo(h0, padre, destino, []);
+  return { hijo, conceptos, meds };
+}
+function pegar(origen, destino, { modo = "referencia" } = {}) {
+  const P = ED.P, cp = P.conceptos.get(origen.padre), cd = P.conceptos.get(destino.padre);
+  if (!cp || !cp.hijos[origen.i]) fallo("Lo copiado ya no existe en el presupuesto.");
+  if (!esContenedorC(cd)) fallo("Solo se puede pegar dentro de un capítulo.");
+  const h0 = cp.hijos[origen.i], c0 = P.conceptos.get(h0.codigo);
+  if (modo === "referencia" && c0 && !esCapitulo(c0) && cd.hijos.some(x => x.codigo === h0.codigo))
+    fallo(`${h0.codigo} ya está en este capítulo. Usa «Pegar como copia» para tener otra partida independiente.`);
+  const plan = planPegar(origen.padre, origen.i, destino.padre, modo);
+  const cods = [destino.padre, ...plan.conceptos.map(c => c.codigo)];
+  const desc = esCapitulo(c0 || { raw: "" }) ? `Pegar capítulo ${h0.codigo} como ${plan.hijo.codigo}` : `Pegar ${plan.hijo.codigo}`;
+  return transaccion(desc, { c: cods, m: plan.meds.map(([k]) => k) }, () => {
+    for (const c of plan.conceptos) P.conceptos.set(c.codigo, c);
+    for (const [k, m] of plan.meds) P.mediciones.set(k, m);
+    insertar(cd.hijos, destino.pos, plan.hijo);
+    return plan.hijo.codigo;
+  });
+}
+const duplicar = (padre, i) => pegar({ padre, i }, { padre, pos: i + 1 }, { modo: "copia" });
+
+/* ------------------------- importar desde otro BC3 ------------------------- */
+// Huella de un concepto: unidad, resumen, precio, texto y descompuesto (cantidades y huella de cada recurso,
+// sin mirar su código: un recurso X y su copia X-2 con los mismos datos cuentan como iguales).
+// Dos conceptos con el mismo código (o una copia suya, X-2…) y la misma huella son el mismo y se reutilizan.
+function hash32(s) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(36);
+}
+function firmaConcepto(P, cod, memo = new Map(), pila = []) {
+  if (memo.has(cod)) return memo.get(cod);
+  const c = P.conceptos.get(cod);
+  if (!c) return "-";
+  if (pila.includes(cod)) return "bucle";
+  const t = s => String(s || "").replace(/\s+/g, " ").trim();
+  const p = precio(P, cod);
+  const hs = c.hijos.map(h => `${numBC3(h.factor)}*${numBC3(h.rendimiento)}=${firmaConcepto(P, h.codigo, memo, [...pila, cod])}`).join(";");
+  const f = hash32([esCapitulo(c) ? "#" : "", t(c.unidad), t(c.resumen), p === null ? "" : numBC3(r2(p)), t(c.texto), hs].join("|"));
+  memo.set(cod, f);
+  return f;
+}
+// Prepara la copia del hijo iO de padreO (en el BC3 de origen Po) dentro de destPadre, sin tocar el modelo.
+function planImportar(Po, padreO, iO, destPadre, { conMedicion = true } = {}) {
+  const P = ED.P, cpO = Po.conceptos.get(padreO), h0 = cpO && cpO.hijos[iO];
+  if (!h0) fallo("Lo copiado ya no está en el BC3 de origen.");
+  const memoO = new Map(), memoD = new Map();
+  const reservados = new Set(), conceptos = [], meds = [], mapa = new Map();
+  const res = { nuevos: [], renombrados: [], reutilizados: [], capitulos: [], partidas: 0 };
+  const igualEnDestino = cod => {
+    // El mismo código o una copia anterior (cod-2, cod-3…) con los mismos datos
+    const f = firmaConcepto(Po, cod, memoO), base = cod.replace(/-\d+$/, "").slice(0, 16);
+    const cands = [cod];
+    for (let n = 2; n < 1000 && P.conceptos.has(`${base}-${n}`); n++) cands.push(`${base}-${n}`);
+    return cands.find(k => { const x = P.conceptos.get(k); return x && !esCapitulo(x) && firmaConcepto(P, k, memoD) === f; }) || null;
+  };
+  const mapear = cod => {
+    if (mapa.has(cod)) return mapa.get(cod);
+    const c = Po.conceptos.get(cod), existe = P.conceptos.get(cod);
+    if (!c) { mapa.set(cod, cod); return cod; }
+    const igual = esCapitulo(c) ? null : igualEnDestino(cod);
+    if (igual) { mapa.set(cod, igual); res.reutilizados.push(igual); return igual; }
+    let nuevo = cod;
+    if (existe || reservados.has(cod) || codigoValido(cod)) { nuevo = codigoCopia(cod, reservados); res.renombrados.push([cod, nuevo]); }
+    reservados.add(nuevo); mapa.set(cod, nuevo); res.nuevos.push(nuevo);
+    const cn = { ...clonC(c), codigo: nuevo, raw: nuevo, hijos: [] };
+    conceptos.push(cn);
+    for (const x of c.hijos) cn.hijos.push({ codigo: mapear(x.codigo), factor: x.factor, rendimiento: x.rendimiento });
+    return nuevo;
+  };
+  const copiarNodo = (h, padreViejo, padreNuevo, pila) => {
+    const c = Po.conceptos.get(h.codigo);
+    if (c && esCapitulo(c)) {
+      if (pila.includes(h.codigo)) return null;
+      const nuevo = codigoCapituloNuevo(padreNuevo, reservados);
+      reservados.add(nuevo); res.capitulos.push([h.codigo, nuevo]);
+      const cn = { ...clonC(c), codigo: nuevo, raw: nuevo + "#", definido: true, hijos: [] };
+      conceptos.push(cn);
+      for (const x of c.hijos) { const r = copiarNodo(x, c.codigo, nuevo, [...pila, h.codigo]); if (r) cn.hijos.push(r); }
+      return { codigo: nuevo, factor: h.factor, rendimiento: h.rendimiento };
+    }
+    const cod = mapear(h.codigo);
+    res.partidas++;
+    if (!conMedicion) return { codigo: cod, factor: h.factor, rendimiento: 0 };
+    const m = Po.mediciones.get(claveM(padreViejo, h.codigo));
+    if (m) {
+      const mn = { ...clonM(m), padre: padreNuevo, hijo: cod };
+      mn.lax = cerosComoVacios(mn);
+      meds.push([claveM(padreNuevo, cod), mn]);
+    }
+    return { codigo: cod, factor: h.factor, rendimiento: h.rendimiento };
+  };
+  const hijo = copiarNodo(h0, padreO, destPadre, []);
+  return { hijo, conceptos, meds, ...res };
+}
+// Pega en el presupuesto abierto un capítulo o partida de otro BC3, con su descompuesto, textos y (si se pide) mediciones
+function pegarDesdeOrigen(Po, origen, destino, { conMedicion = true } = {}) {
+  const P = ED.P, cd = P.conceptos.get(destino.padre);
+  if (!esContenedorC(cd)) fallo("Solo se puede pegar dentro de un capítulo.");
+  const plan = planImportar(Po, origen.padre, origen.i, destino.padre, { conMedicion });
+  if (cd.hijos.some(x => x.codigo === plan.hijo.codigo))
+    fallo(`${plan.hijo.codigo} ya está en este capítulo, con el mismo precio y descompuesto.`);
+  const cO = Po.conceptos.get(Po.conceptos.get(origen.padre).hijos[origen.i].codigo);
+  const esCap = !!(cO && esCapitulo(cO));
+  const desc = esCap ? `Importar capítulo ${cO.codigo} como ${plan.hijo.codigo}` : `Importar ${plan.hijo.codigo}`;
+  return transaccion(desc, { c: [destino.padre, ...plan.conceptos.map(c => c.codigo)], m: plan.meds.map(([k]) => k) }, () => {
+    for (const c of plan.conceptos) P.conceptos.set(c.codigo, c);
+    for (const [k, m] of plan.meds) P.mediciones.set(k, m);
+    insertar(cd.hijos, destino.pos, plan.hijo);
+    invalidar();
+    // Igual que al abrir: si el precio cuadra con el descompuesto, se calcula; si no, queda fijado
+    const fijadas = [];
+    for (const c of [...plan.conceptos].reverse()) {
+      if (!c.hijos.length || esCapitulo(c) || esPorcentaje(c) || c.precio === null) continue;
+      const calc = precioDesc(P, c.codigo);
+      if (calc !== null && Math.abs(r2(calc) - c.precio) > 0.001) fijadas.push({ codigo: c.codigo, declarado: c.precio, calculado: r2(calc) });
+      else c.precio = null;
+    }
+    ED.fijadas.push(...fijadas);
+    return {
+      codigo: plan.hijo.codigo, capitulo: esCap,
+      partidas: plan.partidas,
+      nuevos: plan.nuevos, renombrados: plan.renombrados, reutilizados: plan.reutilizados,
+      capitulos: plan.capitulos, mediciones: plan.meds.length, fijadas: fijadas.map(f => f.codigo),
+    };
+  });
+}
+
+/* ------------------------- descompuesto y mediciones ------------------------- */
+function moverRecurso(cod, j, delta) {
+  const c = ED.P.conceptos.get(cod), k = j + delta;
+  if (k < 0 || k >= c.hijos.length) return;
+  return transaccion(`Ordenar descompuesto de ${cod}`, { c: [cod] }, () => {
+    const [h] = c.hijos.splice(j, 1);
+    c.hijos.splice(k, 0, h);
+    c.precio = null;   // con medios auxiliares (%) el orden cambia el importe
+  });
+}
+// Añade a cod las líneas de descompuesto copiadas de otra partida
+function pegarDescompuesto(cod, hijos) {
+  const P = ED.P, c = P.conceptos.get(cod);
+  if (!c || esContenedorC(c)) fallo("Solo se puede pegar un descompuesto en una partida.");
+  const validos = hijos.filter(h => h.codigo !== cod && P.conceptos.has(h.codigo) && !subarbol(h.codigo).includes(cod));
+  if (!validos.length) fallo("No hay nada que pegar: los recursos copiados no existen o formarían un bucle.");
+  return transaccion(`Pegar descompuesto en ${cod}`, { c: [cod] }, () => {
+    for (const h of validos) c.hijos.push({ ...h });
+    c.precio = null;
+    return validos.length;
+  });
+}
+function duplicarLinea(padre, i, j) {
+  const P = ED.P, h = P.conceptos.get(padre).hijos[i], k = claveM(padre, h.codigo);
+  return transaccion(`Duplicar línea de ${h.codigo}`, { c: [padre], m: [k] }, () => {
+    const m = P.mediciones.get(k);
+    m.lineas.splice(j + 1, 0, { ...m.lineas[j] });
+    aplicarMedicion(padre, i, m);
+  });
+}
+function moverLinea(padre, i, j, delta) {
+  const P = ED.P, h = P.conceptos.get(padre).hijos[i], k = claveM(padre, h.codigo);
+  const m = P.mediciones.get(k), t = j + delta;
+  if (!m || t < 0 || t >= m.lineas.length) return;
+  return transaccion(`Ordenar mediciones de ${h.codigo}`, { m: [k] }, () => {
+    const [l] = m.lineas.splice(j, 1);
+    m.lineas.splice(t, 0, l);
   });
 }
 
@@ -1863,6 +2178,7 @@ const UI = {
   esEjemplo: true, abiertos: new Set(), sel: null, busqueda: "", pestana: "p-arbol",
   filtroTipo: null, buscaRec: "", exportadoEn: 0, ajuste: { modo: "pct", valor: "", ambito: "", previa: null },
   revision: null, revisionEn: -1, pendiente: null,
+  porta: null, portaDesc: null,
 };
 
 /* ------------------------------ números ------------------------------ */
@@ -1948,6 +2264,7 @@ function cargar(texto, nombre, cod, esEjemplo) {
   UI.filtroTipo = null; UI.buscaRec = ""; $("buscar-rec").value = "";
   UI.ajuste = { modo: "pct", valor: "", ambito: "", previa: null };
   UI.revision = null; UI.revisionEn = -1;
+  UI.porta = null; UI.portaDesc = null;
   const R = raiz(ED.P);
   UI.sel = R ? { tipo: "cap", codigo: R.codigo } : null;
   _recursos = null;
@@ -2018,14 +2335,14 @@ function pintarArbol() {
         if (q && !coincide(c) && !tiene(c)) return;
         const abierto = q ? true : UI.abiertos.has(c.codigo);
         const actual = sel.tipo === "cap" && sel.codigo === c.codigo;
-        html.push(`<button type="button" class="nodo cap" role="treeitem" aria-expanded="${abierto}" aria-current="${actual}" data-accion="sel-cap" data-cod="${esc(c.codigo)}" style="${pad}">
+        html.push(`<button type="button" class="nodo cap${cortado(cap.codigo, c.codigo)}" role="treeitem" aria-expanded="${abierto}" aria-current="${actual}" data-accion="sel-cap" data-cod="${esc(c.codigo)}" data-padre="${esc(cap.codigo)}" data-i="${i}" draggable="true" style="${pad}">
           <span class="tog">${c.hijos.length ? (abierto ? "▾" : "▸") : ""}</span><span class="cod">${resaltar(c.codigo, q)}</span>
           <span class="txt">${resaltar(c.resumen, q)}</span><span class="imp">${fmt(importeCap(P, c.codigo), 0)}</span></button>`);
         if (abierto) visitar(c, nivel + 1, [...anc, c.codigo]);
       } else {
         if (q && !coincide(c) && !coincide(cap)) return;
         const actual = sel.tipo === "par" && sel.codigo === c.codigo && sel.capitulo === cap.codigo;
-        html.push(`<button type="button" class="nodo" role="treeitem" aria-current="${actual}" data-accion="sel-par" data-cod="${esc(c.codigo)}" data-padre="${esc(cap.codigo)}" style="${pad}">
+        html.push(`<button type="button" class="nodo${cortado(cap.codigo, c.codigo)}" role="treeitem" aria-current="${actual}" data-accion="sel-par" data-cod="${esc(c.codigo)}" data-padre="${esc(cap.codigo)}" data-i="${i}" draggable="true" style="${pad}">
           <span class="tog"></span><span class="cod">${resaltar(c.codigo, q)}</span>
           <span class="txt">${resaltar(c.resumen || "(sin resumen)", q)}</span><span class="imp">${fmt(r2(cantidad(h) * (precio(P, c.codigo) || 0)), 0)}</span></button>`);
       }
@@ -2036,7 +2353,9 @@ function pintarArbol() {
     <span class="tog"></span><span class="cod">${esc(R.codigo)}</span><span class="txt">${esc(R.resumen || "Presupuesto")}</span><span class="imp">${fmt(pem(P), 0)}</span></button>`);
   visitar(R, 1, [R.codigo]);
   $("arbol").innerHTML = html.join("");
+  pintarHerramientasArbol();
 }
+const cortado = (padre, cod) => UI.porta && UI.porta.cortar && UI.porta.padre === padre && UI.porta.codigo === cod ? " cortado" : "";
 
 /* ------------------------------ fichas ------------------------------ */
 function migas(anc) {
@@ -2062,6 +2381,8 @@ function herramientasPosicion(padre, i, cod, esCap) {
     <button type="button" class="mini" data-accion="mover" ${atr({ padre, i, delta: -1 })} ${i === 0 ? "disabled" : ""}>↑ Subir</button>
     <button type="button" class="mini" data-accion="mover" ${atr({ padre, i, delta: 1 })} ${i === cp.hijos.length - 1 ? "disabled" : ""}>↓ Bajar</button>
     <select data-op="mover-a" ${atr({ padre, i })} aria-label="Mover a otro capítulo"><option value="">Mover a…</option>${opcionesMover(padre, cod)}</select>
+    <button type="button" class="mini" data-accion="t-copiar">Copiar</button>
+    <button type="button" class="mini" data-accion="t-duplicar">Duplicar</button>
     <button type="button" class="mini" data-accion="eliminar" ${atr({ padre, i })}>Eliminar ${esCap ? "capítulo" : "partida"}</button>
   </div>`;
 }
@@ -2078,6 +2399,7 @@ function fichaCapitulo(cod) {
     const acc = `<td class="acc">
       <button type="button" class="ico" title="Subir" data-accion="mover" ${atr({ padre: cod, i: j, delta: -1 })} ${j === 0 ? "disabled" : ""}>↑</button>
       <button type="button" class="ico" title="Bajar" data-accion="mover" ${atr({ padre: cod, i: j, delta: 1 })} ${j === c.hijos.length - 1 ? "disabled" : ""}>↓</button>
+      <button type="button" class="ico" title="Duplicar como partida independiente" data-accion="dup" ${atr({ padre: cod, i: j })}>⧉</button>
       <button type="button" class="ico" title="Eliminar" data-accion="eliminar" ${atr({ padre: cod, i: j })}>✕</button></td>`;
     if (esCapitulo(hc)) {
       const ic = importeCap(P, hc.codigo);
@@ -2137,7 +2459,7 @@ function seccionDescompuesto(cod) {
       <td class="cod">${hc ? `<button type="button" class="enlace" data-accion="sel-con" data-cod="${esc(hc.codigo)}">${esc(d.h.codigo)}</button>` : esc(d.h.codigo)}</td>
       <td>${hc ? inp(`dres-${hc.codigo}-${cod}`, atr({ op: "campo", cod: hc.codigo, campo: "resumen" }), hc.resumen) : '<span class="vacio">No definido en el BC3</span>'}</td>
       ${rend}${pr}<td class="d">${fmt(d.importe)}</td>
-      <td class="acc"><button type="button" class="ico" title="Quitar del descompuesto" data-accion="del-rec" ${atr({ cod, j: d.j })}>✕</button></td></tr>`;
+      <td class="acc"><button type="button" class="ico" title="Subir" data-accion="rec-mover" ${atr({ cod, j: d.j, delta: -1 })} ${d.j === 0 ? "disabled" : ""}>↑</button><button type="button" class="ico" title="Bajar" data-accion="rec-mover" ${atr({ cod, j: d.j, delta: 1 })} ${d.j === c.hijos.length - 1 ? "disabled" : ""}>↓</button><button type="button" class="ico" title="Quitar del descompuesto" data-accion="del-rec" ${atr({ cod, j: d.j })}>✕</button></td></tr>`;
   }).join("");
   const suma = ds.reduce((a, d) => a + d.importe, 0);
   const nueva = `<tr class="nueva">
@@ -2150,7 +2472,11 @@ function seccionDescompuesto(cod) {
       <td colspan="2" class="acc"><button type="button" class="mini primario" data-accion="add-rec" data-cod="${esc(cod)}">Añadir</button></td></tr>`;
   return `<div class="seccion">
     <div class="seccion-cab"><h3>Descompuesto</h3>
-      ${c.hijos.length ? `<button type="button" class="mini" data-accion="cerrado" data-cod="${esc(cod)}" title="Quita el descompuesto y deja el precio actual como precio cerrado">Convertir en precio cerrado</button>` : ""}</div>
+      <div class="herramientas-ficha">
+      ${c.hijos.length ? `<button type="button" class="mini" data-accion="desc-copiar" data-cod="${esc(cod)}" title="Copia todas las líneas para pegarlas en otra partida">Copiar descompuesto</button>` : ""}
+      ${UI.portaDesc && UI.portaDesc.origen !== cod ? `<button type="button" class="mini" data-accion="desc-pegar" data-cod="${esc(cod)}" title="Añade las líneas copiadas de ${esc(UI.portaDesc.origen)}">Pegar descompuesto de ${esc(UI.portaDesc.origen)} (${UI.portaDesc.hijos.length})</button>` : ""}
+      ${c.hijos.length ? `<button type="button" class="mini" data-accion="cerrado" data-cod="${esc(cod)}" title="Quita el descompuesto y deja el precio actual como precio cerrado">Convertir en precio cerrado</button>` : ""}
+      </div></div>
     <div class="tabla-caja"><table class="t-desc">
       <thead><tr><th>Tipo</th><th class="w-cod">Código</th><th>Resumen</th><th class="d">Rend.</th><th>Ud</th><th class="d">Precio</th><th class="d">Importe</th><th></th></tr></thead>
       <tbody>${filas || `<tr><td colspan="8" class="vacio">Sin descompuesto: la partida tiene precio cerrado. Añade recursos para descomponerla.</td></tr>`}
@@ -2175,7 +2501,7 @@ function seccionMedicion(padre, i, cod) {
     return `<tr><td>${inp(`ml-${padre}-${cod}-${j}-comentario`, atr({ op: "linea", padre, i, j, campo: "comentario" }), l.comentario)}</td>
       ${celda("n")}${celda("l")}${celda("a")}${celda("h")}
       <td class="d">${l.tipo === "3" ? '<span class="vacio" title="Expresión: no se evalúa">expr.</span>' : fmt(v, 3)}</td>
-      <td class="acc"><button type="button" class="ico" title="Borrar línea" data-accion="del-linea" ${atr({ padre, i, j })}>✕</button></td></tr>`;
+      <td class="acc"><button type="button" class="ico" title="Subir línea" data-accion="lin-mover" ${atr({ padre, i, j, delta: -1 })} ${j === 0 ? "disabled" : ""}>↑</button><button type="button" class="ico" title="Bajar línea" data-accion="lin-mover" ${atr({ padre, i, j, delta: 1 })} ${j === m.lineas.length - 1 ? "disabled" : ""}>↓</button><button type="button" class="ico" title="Duplicar línea" data-accion="lin-dup" ${atr({ padre, i, j })}>⧉</button><button type="button" class="ico" title="Borrar línea" data-accion="del-linea" ${atr({ padre, i, j })}>✕</button></td></tr>`;
   }).join("");
   return `<div class="seccion"><div class="seccion-cab"><h3>Medición</h3>
     <button type="button" class="mini" data-accion="add-linea" ${atr({ padre, i })}>+ Línea</button></div>
@@ -2539,6 +2865,42 @@ document.addEventListener("click", e => {
       return cod;
     }, { aviso: cod => `${cod} añadido` });
     case "mover": return ejecutar(() => moverHijo(d.padre, i, +d.delta));
+    case "dup": return ejecutar(() => { const cod = duplicar(d.padre, i); UI.sel = esContenedor(P.conceptos.get(cod)) ? { tipo: "cap", codigo: cod } : { tipo: "par", codigo: cod, capitulo: d.padre }; return cod; }, { aviso: c => `Duplicado como ${c}` });
+    case "rec-mover": return ejecutar(() => moverRecurso(d.cod, j, +d.delta));
+    case "lin-mover": return ejecutar(() => moverLinea(d.padre, i, j, +d.delta));
+    case "lin-dup": return ejecutar(() => duplicarLinea(d.padre, i, j));
+    case "desc-copiar": {
+      UI.portaDesc = { origen: d.cod, hijos: P.conceptos.get(d.cod).hijos.map(h => ({ ...h })) };
+      toast(`Descompuesto de ${d.cod} copiado: abre otra partida y pulsa «Pegar descompuesto»`);
+      return pintarFicha();
+    }
+    case "desc-pegar": return ejecutar(() => pegarDescompuesto(d.cod, UI.portaDesc.hijos), { aviso: n => `${n} línea${n === 1 ? "" : "s"} pegada${n === 1 ? "" : "s"} en ${d.cod}` });
+    case "porta-vaciar": UI.porta = null; return pintarArbol();
+    case "o-sel": {
+      const cod = d.cod;
+      if (b.classList.contains("cap")) {
+        const ya = ORIGEN.sel && ORIGEN.sel.codigo === cod && ORIGEN.sel.padre === d.padre;
+        if (ya && ORIGEN.abiertos.has(cod)) ORIGEN.abiertos.delete(cod); else ORIGEN.abiertos.add(cod);
+      }
+      ORIGEN.sel = { padre: d.padre, i, codigo: cod };
+      if (b.classList.contains("cap")) {
+        pintarOrigen();
+        const n = $("arbol-origen").querySelector('[aria-current="true"]');
+        if (n) n.focus({ preventScroll: true });
+      } else {
+        // Solo cambia la selección: sin repintar el árbol (así funciona el doble clic)
+        $("arbol-origen").querySelectorAll('[aria-current="true"]').forEach(x => x.setAttribute("aria-current", "false"));
+        b.setAttribute("aria-current", "true");
+        pintarOrigenPie();
+      }
+      return;
+    }
+    case "o-copiar": return origenCopiar();
+    case "o-pegar": return origenPegarDirecto();
+    case "origen-cerrar": return cerrarOrigen();
+    default:
+      if (d.accion.startsWith("t-")) { cerrarMenuCtx(); accionArbol(d.accion.slice(2)); }
+      return;
     case "eliminar": {
       if (!confirmando.get(b)) {
         confirmando.set(b, true);
@@ -2577,6 +2939,404 @@ document.addEventListener("click", e => {
         { aviso: () => `Precios ajustados. PEM: ${eur(pem(ED.P))}` });
     }
   }
+});
+
+/* ------------------------- árbol: añadir, copiar, pegar, mover ------------------------- */
+// Lo seleccionado, con su capítulo y su posición en él
+function contexto() {
+  const s = UI.sel, P = ED.P, R = raiz(P);
+  if (!s || !P.conceptos.has(s.codigo)) return null;
+  if (s.tipo === "cap") {
+    if (R && s.codigo === R.codigo) return { cod: s.codigo, esCap: true, esRaiz: true, padre: null, i: -1 };
+    const anc = ancestrosCap(s.codigo), padre = anc[anc.length - 1];
+    if (!padre) return null;
+    return { cod: s.codigo, esCap: true, esRaiz: false, padre, i: P.conceptos.get(padre).hijos.findIndex(h => h.codigo === s.codigo) };
+  }
+  if (s.tipo === "par") {
+    const cp = P.conceptos.get(s.capitulo);
+    const i = cp ? cp.hijos.findIndex(h => h.codigo === s.codigo) : -1;
+    return i < 0 ? null : { cod: s.codigo, esCap: false, esRaiz: false, padre: s.capitulo, i };
+  }
+  return null;
+}
+function seleccionarNuevo(cod, padre) {
+  UI.abiertos.add(padre);
+  UI.sel = esContenedor(ED.P.conceptos.get(cod)) ? { tipo: "cap", codigo: cod } : { tipo: "par", codigo: cod, capitulo: padre };
+}
+// Dónde va lo que se pega: dentro del capítulo seleccionado o debajo de lo seleccionado
+function destinoPegar(ctx, dentro, esCapCopiado = !!(UI.porta && UI.porta.esCap)) {
+  const R = raiz(ED.P);
+  if (!ctx || ctx.esRaiz) return { padre: R.codigo, pos: null };
+  if (ctx.esCap && (dentro || !esCapCopiado)) return { padre: ctx.cod, pos: null };
+  return { padre: ctx.padre, pos: ctx.i + 1 };
+}
+function accionArbol(acc) {
+  const ctx = contexto(), P = ED.P, R = raiz(P);
+  const requiereSel = () => { if (!ctx || ctx.esRaiz) { toast("Selecciona antes una partida o un capítulo en el árbol.", { error: true }); return false; } return true; };
+  switch (acc) {
+    case "add-par": {
+      const dest = !ctx ? { padre: R.codigo, pos: null } : ctx.esCap ? { padre: ctx.cod, pos: null } : { padre: ctx.padre, pos: ctx.i + 1 };
+      return ejecutar(() => { const cod = anadirHijo(dest.padre, { pos: dest.pos }); seleccionarNuevo(cod, dest.padre); _foco = `res-${cod}`; return cod; }, { aviso: c => `Partida ${c} añadida` });
+    }
+    case "add-cap": {
+      const dest = !ctx || ctx.esRaiz ? { padre: R.codigo, pos: null } : { padre: ctx.padre, pos: ctx.i + 1 };
+      return ejecutar(() => { const cod = anadirHijo(dest.padre, { capitulo: true, pos: dest.pos }); seleccionarNuevo(cod, dest.padre); _foco = `res-${cod}`; return cod; }, { aviso: c => `Capítulo ${c} añadido` });
+    }
+    case "add-sub": {
+      if (!ctx || !ctx.esCap) return toast("Selecciona el capítulo donde quieres el subcapítulo.", { error: true });
+      return ejecutar(() => { const cod = anadirHijo(ctx.cod, { capitulo: true }); seleccionarNuevo(cod, ctx.cod); _foco = `res-${cod}`; return cod; }, { aviso: c => `Subcapítulo ${c} añadido` });
+    }
+    case "copiar": case "cortar": {
+      if (!requiereSel()) return;
+      const c = P.conceptos.get(ctx.cod);
+      UI.porta = { padre: ctx.padre, codigo: ctx.cod, esCap: ctx.esCap, cortar: acc === "cortar", resumen: c.resumen };
+      toast(acc === "cortar" ? `${ctx.cod} cortado: selecciona dónde moverlo y pulsa Pegar` : `${ctx.cod} copiado`);
+      return pintarArbol();
+    }
+    case "pegar": case "pegar-copia": case "pegar-dentro": {
+      const pp = UI.porta;
+      if (!pp) return toast("No hay nada copiado. Selecciona una partida o un capítulo y pulsa Copiar.", { error: true });
+      if (pp.fuente === "origen") {
+        if (!ORIGEN || ORIGEN.id !== pp.origenId) { UI.porta = null; pintarArbol(); return toast("El BC3 de donde copiaste ya no está abierto.", { error: true }); }
+        return importarOrigen(pp, destinoPegar(ctx, acc === "pegar-dentro"));
+      }
+      const cp = P.conceptos.get(pp.padre), i = cp ? cp.hijos.findIndex(h => h.codigo === pp.codigo) : -1;
+      if (i < 0) { UI.porta = null; pintarArbol(); return toast(`${pp.codigo} ya no está donde se copió.`, { error: true }); }
+      const dest = destinoPegar(ctx, acc === "pegar-dentro");
+      if (pp.cortar) return ejecutar(() => { moverA(pp.padre, i, dest.padre, dest.pos); UI.porta = null; seleccionarNuevo(pp.codigo, dest.padre); return pp.codigo; }, { aviso: c => `${c} movido a ${dest.padre}` });
+      const modo = acc === "pegar-copia" ? "copia" : "referencia";
+      return ejecutar(() => { const cod = pegar({ padre: pp.padre, i }, dest, { modo }); seleccionarNuevo(cod, dest.padre); return cod; },
+        { aviso: c => c === pp.codigo ? `${c} pegada en ${dest.padre} (misma partida: precio y descompuesto compartidos)` : `Pegado como ${c}` });
+    }
+    case "duplicar": {
+      if (!requiereSel()) return;
+      return ejecutar(() => { const cod = duplicar(ctx.padre, ctx.i); seleccionarNuevo(cod, ctx.padre); return cod; }, { aviso: c => `Duplicado como ${c}` });
+    }
+    case "subir": case "bajar":
+      if (!requiereSel()) return;
+      return ejecutar(() => moverHijo(ctx.padre, ctx.i, acc === "subir" ? -1 : 1));
+    case "eliminar": {
+      if (!requiereSel()) return;
+      return ejecutar(() => { eliminarHijo(ctx.padre, ctx.i); UI.sel = { tipo: "cap", codigo: ctx.padre }; }, { aviso: `${ctx.cod} eliminado` });
+    }
+  }
+}
+function pintarHerramientasArbol() {
+  const ctx = contexto(), pp = UI.porta;
+  const dis = (a, v) => { const b = document.querySelector(`.arbol-acc [data-accion="t-${a}"]`); if (b) b.disabled = !v; };
+  const conSel = !!(ctx && !ctx.esRaiz);
+  ["copiar", "cortar", "duplicar", "eliminar"].forEach(a => dis(a, conSel));
+  dis("subir", conSel && ctx.i > 0);
+  dis("bajar", conSel && ctx.i < ED.P.conceptos.get(ctx.padre).hijos.length - 1);
+  dis("add-sub", !!(ctx && ctx.esCap));
+  dis("pegar", !!pp);
+  const caja = $("porta");
+  caja.hidden = !pp;
+  if (pp) caja.innerHTML = `<span>${pp.cortar ? "Cortado" : pp.fuente === "origen" ? `Copiado de ${esc(pp.origenNombre)}` : "Copiado"}: <b>${esc(pp.codigo)}</b> ${esc((pp.resumen || "").slice(0, 40))}</span>
+    <span class="acciones"><button type="button" data-accion="t-pegar">Pegar</button>${pp.cortar || pp.fuente === "origen" ? "" : '<button type="button" data-accion="t-pegar-copia" title="Pegar con código nuevo, independiente del original">Pegar como copia</button>'}<button type="button" data-accion="porta-vaciar" aria-label="Vaciar el portapapeles">✕</button></span>`;
+  pintarOrigenPie();
+}
+
+// Menú contextual (botón derecho en el árbol)
+function abrirMenuCtx(x, y) {
+  const ctx = contexto(), pp = UI.porta, m = $("menu-ctx");
+  const it = (acc, txt, tecla = "", activo = true) => `<button type="button" role="menuitem" data-accion="t-${acc}" ${activo ? "" : "disabled"}><span>${txt}</span><kbd>${tecla}</kbd></button>`;
+  const conSel = !!(ctx && !ctx.esRaiz);
+  m.innerHTML = [
+    it("add-par", "Añadir partida"), it("add-cap", "Añadir capítulo"), it("add-sub", "Añadir subcapítulo", "", !!(ctx && ctx.esCap)), "<hr>",
+    it("copiar", "Copiar", "Ctrl+C", conSel), it("cortar", "Cortar", "Ctrl+X", conSel),
+    it("pegar", "Pegar", "Ctrl+V", !!pp), ...(pp && pp.fuente === "origen" ? [] : [it("pegar-copia", "Pegar como copia independiente", "Ctrl+Mayús+V", !!pp && !pp.cortar)]),
+    ...(ctx && ctx.esCap && !ctx.esRaiz && pp && pp.esCap ? [it("pegar-dentro", "Pegar dentro de este capítulo")] : []),
+    it("duplicar", "Duplicar", "Ctrl+D", conSel), "<hr>",
+    it("subir", "Subir", "Alt+↑", conSel && ctx.i > 0), it("bajar", "Bajar", "Alt+↓", conSel && ctx.i < ED.P.conceptos.get(ctx.padre).hijos.length - 1), "<hr>",
+    it("eliminar", "Eliminar", "Supr", conSel),
+  ].join("");
+  m.hidden = false;
+  const r = m.getBoundingClientRect();
+  m.style.left = Math.max(8, Math.min(x, innerWidth - r.width - 8)) + "px";
+  m.style.top = Math.max(8, Math.min(y, innerHeight - r.height - 8)) + "px";
+  const primero = m.querySelector("button:not([disabled])");
+  if (primero) primero.focus({ preventScroll: true });
+}
+function cerrarMenuCtx() { $("menu-ctx").hidden = true; }
+$("arbol").addEventListener("contextmenu", e => {
+  const n = e.target.closest(".nodo");
+  if (!n) return;
+  e.preventDefault();
+  UI.sel = n.dataset.accion === "sel-cap" ? { tipo: "cap", codigo: n.dataset.cod } : { tipo: "par", codigo: n.dataset.cod, capitulo: n.dataset.padre };
+  pintarArbol(); pintarFicha();
+  abrirMenuCtx(e.clientX, e.clientY);
+});
+document.addEventListener("click", e => { if (!$("menu-ctx").hidden && !e.target.closest("#menu-ctx")) cerrarMenuCtx(); }, true);
+window.addEventListener("scroll", cerrarMenuCtx, true);
+window.addEventListener("resize", cerrarMenuCtx);
+
+// Atajos de teclado sobre el árbol (cuando no se está escribiendo en un campo)
+document.addEventListener("keydown", e => {
+  const el = e.target;
+  if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT")) return;
+  if (e.key === "Escape") return cerrarMenuCtx();
+  if (UI.pestana !== "p-arbol") return;
+  const k = e.key.toLowerCase(), ctrl = e.ctrlKey || e.metaKey;
+  if (el && el.closest && el.closest("#panel-origen")) {
+    // En el BC3 de origen (solo lectura) solo se copia: Ctrl+C o Intro para pegar en lo seleccionado del presupuesto
+    if (ctrl && k === "c") { e.preventDefault(); origenCopiar(); }
+    else if (ctrl && k === "v") { e.preventDefault(); accionArbol("pegar"); }
+    return;
+  }
+  if (ctrl && (k === "c" || k === "x") && String(window.getSelection && window.getSelection()).trim()) return;   // copiar texto seleccionado
+  let acc = null;
+  if (ctrl && k === "c") acc = "copiar";
+  else if (ctrl && k === "x") acc = "cortar";
+  else if (ctrl && k === "v") acc = e.shiftKey ? "pegar-copia" : "pegar";
+  else if (ctrl && k === "d") acc = "duplicar";
+  else if (!ctrl && (e.key === "Delete" || e.key === "Supr")) acc = "eliminar";
+  else if (e.altKey && e.key === "ArrowUp") acc = "subir";
+  else if (e.altKey && e.key === "ArrowDown") acc = "bajar";
+  if (!acc) return;
+  e.preventDefault(); cerrarMenuCtx(); accionArbol(acc);
+});
+
+// Arrastrar y soltar en el árbol: mueve; con Ctrl (o Alt) pega una copia
+let _arrastre = null;
+const zonaSoltar = (n, e) => {
+  if (!n.dataset.padre) return "dentro";                               // la raíz
+  const r = n.getBoundingClientRect(), y = (e.clientY - r.top) / (r.height || 1);
+  if (n.classList.contains("cap")) return y < 0.25 ? "antes" : y > 0.75 ? "despues" : "dentro";
+  return y < 0.5 ? "antes" : "despues";
+};
+const limpiarSoltar = () => document.querySelectorAll(".drop-antes,.drop-dentro,.drop-despues").forEach(x => x.classList.remove("drop-antes", "drop-dentro", "drop-despues"));
+$("arbol").addEventListener("dragstart", e => {
+  const n = e.target.closest && e.target.closest(".nodo");
+  if (!n || !n.dataset.padre) { e.preventDefault(); return; }
+  _arrastre = { padre: n.dataset.padre, i: +n.dataset.i, codigo: n.dataset.cod };
+  e.dataTransfer.effectAllowed = "copyMove";
+  e.dataTransfer.setData("text/plain", n.dataset.cod);
+});
+$("arbol").addEventListener("dragover", e => {
+  const n = e.target.closest && e.target.closest(".nodo");
+  if (!_arrastre || !n) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = _arrastre.fuente === "origen" || e.ctrlKey || e.altKey ? "copy" : "move";
+  limpiarSoltar();
+  n.classList.add("drop-" + zonaSoltar(n, e));
+});
+$("arbol").addEventListener("dragleave", e => { if (!e.relatedTarget || !$("arbol").contains(e.relatedTarget)) limpiarSoltar(); });
+$("arbol").addEventListener("drop", e => {
+  const n = e.target.closest && e.target.closest(".nodo");
+  limpiarSoltar();
+  if (!_arrastre || !n) return;
+  e.preventDefault(); e.stopPropagation();
+  const o = _arrastre; _arrastre = null;
+  const z = zonaSoltar(n, e);
+  const dest = z === "dentro" ? { padre: n.dataset.cod, pos: null } : { padre: n.dataset.padre, pos: +n.dataset.i + (z === "despues" ? 1 : 0) };
+  if (o.fuente === "origen") return importarOrigen(o, dest);
+  if (n.dataset.cod === o.codigo && n.dataset.padre === o.padre) return;
+  if (e.ctrlKey || e.altKey) return ejecutar(() => { const cod = pegar({ padre: o.padre, i: o.i }, dest); seleccionarNuevo(cod, dest.padre); return cod; }, { aviso: c => `${c} copiado en ${dest.padre}` });
+  ejecutar(() => { moverA(o.padre, o.i, dest.padre, dest.pos); seleccionarNuevo(o.codigo, dest.padre); }, { aviso: `${o.codigo} movido` });
+});
+$("arbol").addEventListener("dragend", () => { _arrastre = null; limpiarSoltar(); });
+
+/* ------------------------- copiar de otro BC3 (origen) ------------------------- */
+// Un segundo BC3 abierto en solo lectura (otra obra o un banco de precios) del que se copian partidas y capítulos
+var ORIGEN = null, _origenN = 0;
+async function abrirOrigen(file) {
+  if (!file) return;
+  if (!/\.bc3$/i.test(file.name)) return toast(`«${file.name}» no es un .bc3.`, { error: true });
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const { texto, codificacion } = decodificarBC3(bytes);
+    const P = leerBC3(texto, file.name, codificacion), R = raiz(P);
+    if (!R) return toast(`${file.name}: no se encuentra el concepto raíz (##), no se puede mostrar su árbol.`, { error: true });
+    const banco = esBancoDePrecios(P);
+    ORIGEN = {
+      id: ++_origenN, P, nombre: file.name, banco, conMedicion: !banco, busqueda: "", sel: null,
+      abiertos: new Set(R.hijos.filter(h => { const c = P.conceptos.get(h.codigo); return c && esCapitulo(c) && R.hijos.length <= 30; }).map(h => h.codigo)),
+    };
+    $("buscar-origen").value = "";
+    if (UI.porta && UI.porta.fuente === "origen") UI.porta = null;
+    mostrar("p-arbol");
+    pintarOrigen(); pintarArbol();
+    $("panel-origen").scrollIntoView?.({ block: "nearest" });
+    toast(`${file.name} abierto como origen. Selecciona una partida o un capítulo y pégalo en tu presupuesto${banco ? " (es un banco de precios: se copia sin medición)" : ""}.`);
+  } catch (e) {
+    toast("No se ha podido leer " + file.name + ": " + (e && e.message ? e.message : e), { error: true });
+  }
+}
+function cerrarOrigen() {
+  ORIGEN = null;
+  if (UI.porta && UI.porta.fuente === "origen") UI.porta = null;
+  pintarOrigen(); pintarArbol();
+}
+function pintarOrigen() {
+  const caja = $("panel-origen"), sec = $("p-arbol");
+  caja.hidden = !ORIGEN;
+  sec.classList.toggle("con-origen", !!ORIGEN);
+  document.body.classList.toggle("con-origen", !!ORIGEN);
+  if (!ORIGEN) return;
+  const P = ORIGEN.P, R = raiz(P), q = normBusca(ORIGEN.busqueda.trim());
+  $("origen-nombre").textContent = R.resumen || ORIGEN.nombre;
+  $("origen-nombre").title = ORIGEN.nombre;
+  const nPar = lineas(P).length;
+  $("origen-info").textContent = `${ORIGEN.nombre} · ${ORIGEN.banco ? "banco de precios" : "PEM " + eur(pem(P)).replace(/ /g, "\u00a0")} · ${nPar.toLocaleString("es-ES")}\u00a0partida${nPar === 1 ? "" : "s"}`;
+  const coincide = c => !q || normBusca(c.codigo + " " + c.resumen).includes(q);
+  const memo = new Map();
+  const tiene = (cap, pila) => {
+    if (memo.has(cap.codigo)) return memo.get(cap.codigo);
+    if (pila.has(cap.codigo)) return false;
+    pila.add(cap.codigo);
+    const r = cap.hijos.some(h => { const c = P.conceptos.get(h.codigo); return c && (coincide(c) || (esCapitulo(c) && tiene(c, pila))); });
+    pila.delete(cap.codigo); memo.set(cap.codigo, r);
+    return r;
+  };
+  const MAX = 1500, html = [], sel = ORIGEN.sel || {};
+  let n = 0, cortado = false;
+  const visitar = (cap, nivel, anc) => {
+    for (let i = 0; i < cap.hijos.length; i++) {
+      if (n >= MAX) { cortado = true; return; }
+      const h = cap.hijos[i], c = P.conceptos.get(h.codigo);
+      if (!c) continue;
+      const pad = `padding-left:${12 + nivel * 16}px`;
+      const actual = sel.codigo === c.codigo && sel.padre === cap.codigo;
+      const comun = `role="treeitem" aria-current="${actual}" data-accion="o-sel" data-cod="${esc(c.codigo)}" data-padre="${esc(cap.codigo)}" data-i="${i}" draggable="true" style="${pad}"`;
+      if (esCapitulo(c)) {
+        if (anc.includes(c.codigo)) continue;
+        if (q && !coincide(c) && !tiene(c, new Set())) continue;
+        const abierto = q ? true : ORIGEN.abiertos.has(c.codigo);
+        n++;
+        html.push(`<button type="button" class="nodo cap" aria-expanded="${abierto}" ${comun}>
+          <span class="tog">${c.hijos.length ? (abierto ? "▾" : "▸") : ""}</span><span class="cod">${resaltar(c.codigo, q)}</span>
+          <span class="txt">${resaltar(c.resumen, q)}</span><span class="imp">${ORIGEN.banco ? "" : fmt(importeCap(P, c.codigo), 0)}</span></button>`);
+        if (abierto) visitar(c, nivel + 1, [...anc, c.codigo]);
+      } else {
+        if (q && !coincide(c) && !coincide(cap)) continue;
+        n++;
+        html.push(`<button type="button" class="nodo" ${comun}>
+          <span class="tog"></span><span class="cod">${resaltar(c.codigo, q)}</span>
+          <span class="txt">${resaltar(c.resumen || "(sin resumen)", q)}</span><span class="imp" title="Precio unitario">${fmt(precio(P, c.codigo) || 0)}</span></button>`);
+      }
+    }
+  };
+  visitar(R, 0, [R.codigo]);
+  $("arbol-origen").innerHTML = (html.join("") || `<p class="vacio" style="padding:12px">${q ? "Nada coincide con la búsqueda." : "Este BC3 no tiene capítulos ni partidas."}</p>`)
+    + (cortado ? `<p class="mas-o">Hay más resultados. Escribe algo más concreto en el buscador.</p>` : "");
+  pintarOrigenPie();
+}
+// Lo seleccionado en el origen, comprobando que sigue en su sitio
+function selOrigen() {
+  if (!ORIGEN || !ORIGEN.sel) return null;
+  const s = ORIGEN.sel, cp = ORIGEN.P.conceptos.get(s.padre);
+  if (!cp) return null;
+  const i = cp.hijos[s.i] && cp.hijos[s.i].codigo === s.codigo ? s.i : cp.hijos.findIndex(h => h.codigo === s.codigo);
+  const c = ORIGEN.P.conceptos.get(s.codigo);
+  return i < 0 || !c ? null : { padre: s.padre, i, codigo: s.codigo, c, esCap: esCapitulo(c) };
+}
+function contarPartidas(P, cod, pila = new Set()) {
+  const c = P.conceptos.get(cod);
+  if (!c || pila.has(cod)) return 0;
+  pila.add(cod);
+  return c.hijos.reduce((a, h) => { const x = P.conceptos.get(h.codigo); return a + (x && esCapitulo(x) ? contarPartidas(P, h.codigo, pila) : 1); }, 0);
+}
+function textoDestino(dest) {
+  const P = ED.P, cp = P.conceptos.get(dest.padre), R = raiz(P);
+  if (!cp) return "";
+  const nombre = R && dest.padre === R.codigo ? "el presupuesto (nivel de capítulos)" : `${esc(dest.padre)} ${esc((cp.resumen || "").slice(0, 40))}`;
+  const ante = dest.pos !== null && dest.pos > 0 && cp.hijos[dest.pos - 1] ? `, debajo de ${esc(cp.hijos[dest.pos - 1].codigo)}` : ", al final";
+  return `<b>${nombre}</b>${ante}`;
+}
+function pintarOrigenPie() {
+  const pie = $("origen-pie");
+  if (!ORIGEN || !pie) return;
+  const s = selOrigen(), Po = ORIGEN.P;
+  const chk = `<label class="chk" title="${ORIGEN.banco ? "Este BC3 es un banco de precios: no tiene mediciones" : "Copia también las líneas de medición y la cantidad de cada partida"}"><input type="checkbox" id="origen-med" ${ORIGEN.conMedicion ? "checked" : ""}> Con mediciones</label>`;
+  if (!s) {
+    pie.innerHTML = `<span>Selecciona una partida o un capítulo para copiarlo. También puedes arrastrarlo al árbol de tu presupuesto.</span><div class="fila-o">${chk}</div>`;
+    return;
+  }
+  const c = s.c, P = ED.P;
+  let detalle, estado = "";
+  if (s.esCap) {
+    const n = contarPartidas(Po, c.codigo);
+    detalle = `Capítulo · ${n} partida${n === 1 ? "" : "s"}${ORIGEN.banco ? "" : " · " + eur(importeCap(Po, c.codigo))}`;
+    estado = `<div class="estado-o">Entra como capítulo nuevo con la numeración de tu presupuesto. Las partidas que ya tengas iguales se reutilizan; las que tengan el mismo código pero otro precio o descompuesto entran con código nuevo.</div>`;
+  } else {
+    const p = precio(Po, c.codigo) || 0;
+    detalle = `${esc(c.unidad || "—")} · ${eur(p)}${c.hijos.length ? ` · ${c.hijos.length} línea${c.hijos.length === 1 ? "" : "s"} de descompuesto` : " · sin descompuesto"}`;
+    const mia = P.conceptos.get(c.codigo);
+    if (mia && !esCapitulo(mia)) {
+      const igual = firmaConcepto(Po, c.codigo) === firmaConcepto(P, c.codigo);
+      estado = igual ? `<div class="estado-o">${esc(c.codigo)} ya está en tu presupuesto y es igual: se usará la misma partida.</div>`
+        : `<div class="estado-o distinto">${esc(c.codigo)} ya existe en tu presupuesto con otros datos (${eur(precio(P, c.codigo) || 0)}): se pegará con código nuevo.</div>`;
+    }
+  }
+  const dest = destinoPegar(contexto(), false, s.esCap);
+  pie.innerHTML = `<div class="sel-o"><span><span class="cod">${esc(c.codigo)}</span> · ${detalle}</span><b>${esc(c.resumen || "(sin resumen)")}</b>
+      ${c.texto ? `<span class="txt-o">${esc(c.texto.slice(0, 260))}${c.texto.length > 260 ? "…" : ""}</span>` : ""}</div>
+    ${estado}
+    <div class="destino-o">Se pegará en ${textoDestino(dest)}. Cambia la selección en tu árbol para elegir otro sitio.</div>
+    <div class="fila-o">${chk}<span class="acciones"><button type="button" class="mini" data-accion="o-copiar" title="Copiar (Ctrl+C) y pegar luego con Ctrl+V donde quieras">Copiar</button><button type="button" class="mini primario" data-accion="o-pegar">Pegar en mi presupuesto</button></span></div>`;
+}
+function origenCopiar() {
+  const s = selOrigen();
+  if (!s) return toast("Selecciona antes una partida o un capítulo en el BC3 de origen.", { error: true });
+  UI.porta = { fuente: "origen", origenId: ORIGEN.id, origenNombre: ORIGEN.nombre, padre: s.padre, i: s.i, codigo: s.codigo, esCap: s.esCap, cortar: false, resumen: s.c.resumen };
+  toast(`${s.codigo} copiado de ${ORIGEN.nombre}: selecciona dónde va en tu presupuesto y pulsa Pegar`);
+  pintarArbol();
+}
+function origenPegarDirecto() {
+  const s = selOrigen();
+  if (!s) return toast("Selecciona antes una partida o un capítulo en el BC3 de origen.", { error: true });
+  importarOrigen(s, destinoPegar(contexto(), false, s.esCap));
+}
+function resumenImportacion(r) {
+  const pl = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+  const nuevos = r.nuevos.length, reut = r.reutilizados.length;
+  let msg = r.capitulo ? `Capítulo copiado como ${r.codigo} con ${pl(r.partidas, "partida", "partidas")}` : `${r.codigo} copiada`;
+  const partes = [];
+  if (r.capitulo && nuevos) partes.push(pl(nuevos, "concepto nuevo", "conceptos nuevos"));
+  if (!r.capitulo && nuevos > 1) partes.push(pl(nuevos - 1, "recurso nuevo", "recursos nuevos"));
+  if (reut) partes.push(`${pl(reut, "concepto ya estaba", "conceptos ya estaban")} en tu presupuesto y se reutiliza${reut === 1 ? "" : "n"}`);
+  if (r.mediciones) partes.push(pl(r.mediciones, "medición", "mediciones"));
+  if (partes.length) msg += ": " + partes.join(" · ");
+  msg += ".";
+  if (r.renombrados.length) {
+    const ej = r.renombrados.slice(0, 4).map(([a, b]) => `${a} → ${b}`).join(", ");
+    msg += ` Ya tenías ${r.renombrados.length === 1 ? "ese código" : "esos códigos"} con otro precio o descompuesto, así que entran con código nuevo: ${ej}${r.renombrados.length > 4 ? ` y ${r.renombrados.length - 4} más` : ""}.`;
+  }
+  if (r.fijadas.length) msg += ` ${pl(r.fijadas.length, "partida trae", "partidas traen")} un precio distinto de su descompuesto (míralo en Revisión).`;
+  return msg;
+}
+function importarOrigen(o, dest) {
+  if (!ORIGEN) return toast("No hay ningún BC3 de origen abierto.", { error: true });
+  const Po = ORIGEN.P, cp = Po.conceptos.get(o.padre);
+  let i = cp && cp.hijos[o.i] && cp.hijos[o.i].codigo === o.codigo ? o.i : cp ? cp.hijos.findIndex(h => h.codigo === o.codigo) : -1;
+  if (i < 0) return toast(`${o.codigo} no está en el BC3 de origen.`, { error: true });
+  const conMedicion = ORIGEN.conMedicion;
+  return ejecutar(() => {
+    const r = pegarDesdeOrigen(Po, { padre: o.padre, i }, dest, { conMedicion });
+    seleccionarNuevo(r.codigo, dest.padre);
+    if (r.capitulo) UI.abiertos.add(r.codigo);
+    return r;
+  }, { aviso: resumenImportacion });
+}
+$("entrada-origen").addEventListener("change", e => { abrirOrigen(e.target.files[0]); e.target.value = ""; });
+$("plegar-origen").onclick = () => { if (ORIGEN) { ORIGEN.abiertos.clear(); pintarOrigen(); } };
+document.addEventListener("change", e => { if (e.target.id === "origen-med" && ORIGEN) ORIGEN.conMedicion = e.target.checked; });
+$("arbol-origen").addEventListener("dragstart", e => {
+  const n = e.target.closest && e.target.closest(".nodo");
+  if (!n || !ORIGEN) { e.preventDefault(); return; }
+  _arrastre = { fuente: "origen", padre: n.dataset.padre, i: +n.dataset.i, codigo: n.dataset.cod };
+  e.dataTransfer.effectAllowed = "copy";
+  e.dataTransfer.setData("text/plain", n.dataset.cod);
+});
+$("arbol-origen").addEventListener("dragend", () => { _arrastre = null; limpiarSoltar(); });
+$("arbol-origen").addEventListener("dblclick", e => {
+  const n = e.target.closest(".nodo");
+  if (n && !n.classList.contains("cap")) { ORIGEN.sel = { padre: n.dataset.padre, i: +n.dataset.i, codigo: n.dataset.cod }; origenPegarDirecto(); }
+});
+// Un .bc3 soltado sobre el panel de origen se abre como origen, no como presupuesto
+$("panel-origen").addEventListener("drop", e => {
+  if (e.dataTransfer && e.dataTransfer.files.length) { e.preventDefault(); e.stopPropagation(); barra.classList.remove("encima"); abrirOrigen(e.dataTransfer.files[0]); }
 });
 
 function seleccionar(sel, desdeFicha) {
@@ -2621,6 +3381,10 @@ document.addEventListener("input", e => {
     }
   } else if (e.target.id === "buscar") { UI.busqueda = e.target.value; pintarArbol(); }
   else if (e.target.id === "buscar-rec") { UI.buscaRec = e.target.value; pintarRecursos(); }
+  else if (e.target.id === "buscar-origen" && ORIGEN) {
+    ORIGEN.busqueda = e.target.value;
+    clearTimeout(pintarOrigen._t); pintarOrigen._t = setTimeout(pintarOrigen, ORIGEN.P.conceptos.size > 3000 ? 160 : 0);
+  }
 });
 
 function opcionesAjuste() {
@@ -2646,7 +3410,7 @@ function toast(msg, { error = false, deshacer: conDeshacer = false } = {}) {
   t.hidden = false;
   if (conDeshacer) $("toast-deshacer").onclick = () => { t.hidden = true; accionDeshacer(); };
   clearTimeout(toast._t);
-  toast._t = setTimeout(() => t.hidden = true, error ? 6000 : 4500);
+  toast._t = setTimeout(() => t.hidden = true, Math.min(16000, Math.max(error ? 6000 : 4500, String(msg).length * 55)));
 }
 
 /* ------------------------------ archivos ------------------------------ */
